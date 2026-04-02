@@ -69,7 +69,7 @@ export function buildLapContext(overview, selectedLap, lapDistRows) {
   const lapDistanceValues = [];
   for (let index = 0; index < lapDistRows.length; index += 1) {
     const time = recordingStart + index / lapDistanceFrequency;
-    if (time < selectedLap.startTs || time > selectedLap.endTs) {
+    if (time < selectedLap.startTs || time >= selectedLap.endTs) {
       continue;
     }
 
@@ -246,7 +246,7 @@ export function buildChartModel(definition, rows, lapContext) {
     const lapEnd = lapContext.endTs;
     for (let index = 0; index < rows.length; index += 1) {
       const time = lapContext.recordingStart + index / definition.frequency;
-      if (time < lapStart || time > lapEnd) {
+      if (time < lapStart || time >= lapEnd) {
         continue;
       }
 
@@ -265,7 +265,7 @@ export function buildChartModel(definition, rows, lapContext) {
       seriesItem.renderY = seriesItem.rawPoints.map((point) => point.y);
     }
   } else {
-    const relevantRows = rows.filter((row) => row.ts <= lapContext.endTs);
+    const relevantRows = rows.filter((row) => row.ts < lapContext.endTs);
     for (const seriesItem of series) {
       const changes = [];
       let seed = null;
