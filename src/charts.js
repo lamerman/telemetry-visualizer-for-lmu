@@ -20,14 +20,22 @@ function createSeriesOptions(model) {
 }
 
 export class TelemetryChartCard {
-  constructor({ definition, container, onRemove, onCursorChange }) {
+  constructor({ definition, container, onRemove, onCursorChange, onZoomRangeChange, onResetZoom }) {
     this.definition = definition;
     this.container = container;
     this.onRemove = onRemove;
     this.onCursorChange = onCursorChange;
+    this.onZoomRangeChange = onZoomRangeChange;
+    this.onResetZoom = onResetZoom;
     this.plot = null;
     this.model = null;
     this.width = 0;
+    this.isClearingSelection = false;
+    this.handleDoubleClick = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      this.onResetZoom();
+    };
 
     this.buildDom();
   }
@@ -80,7 +88,9 @@ export class TelemetryChartCard {
   }
 
   destroy() {
+    this.plotHost.querySelector(".u-over")?.removeEventListener("dblclick", this.handleDoubleClick);
     this.plot?.destroy();
+    this.root.__plot = null;
     this.root.remove();
   }
 
@@ -91,12 +101,19 @@ export class TelemetryChartCard {
     }
   }
 
+  setZoomRange(range) {
+    if (!this.plot || !range) {
+      return;
+    }
+    this.plot.setScale("x", range);
+  }
+
   measurePlotWidth() {
     const hostWidth = Math.floor(this.plotHost.getBoundingClientRect().width);
     return Math.max(320, hostWidth - 4);
   }
 
-  render(model, lapContext) {
+  render(model, lapContext, zoomRange) {
     this.model = model;
 
     if (this.plot) {
@@ -110,12 +127,10 @@ export class TelemetryChartCard {
       height: PLOT_HEIGHT,
       padding: [4, 4, 2, 2],
       focus: { prox: 32 },
-      select: { show: false },
       legend: { show: false },
       scales: {
         x: {
           time: false,
-          range: [0, lapContext.lapDistance.length],
         },
         y: {
           auto: false,
@@ -152,7 +167,7 @@ export class TelemetryChartCard {
         y: false,
         x: true,
         drag: {
-          x: false,
+          x: true,
           y: false,
           setScale: false,
         },
@@ -160,10 +175,26 @@ export class TelemetryChartCard {
           show: false,
         },
       },
+      select: {
+        show: true,
+        over: true,
+      },
       sync: {
         key: SYNC_KEY,
       },
       hooks: {
+        setSelect: [
+          (u) => {
+            if (this.isClearingSelection || u.select.width < 16) {
+              return;
+            }
+
+            const min = u.posToVal(u.select.left, "x");
+            const max = u.posToVal(u.select.left + u.select.width, "x");
+            this.onZoomRangeChange({ min, max });
+            this.clearSelection();
+          },
+        ],
         setCursor: [
           (u) => {
             if (u.cursor.left == null || u.cursor.left < 0) {
@@ -178,7 +209,21 @@ export class TelemetryChartCard {
     };
 
     this.plot = new uPlot(options, model.renderData, this.plotHost);
+    this.root.__plot = this.plot;
+    this.plotHost.querySelector(".u-over")?.addEventListener("dblclick", this.handleDoubleClick);
+    this.setZoomRange(zoomRange);
     this.updateValuePanel(0);
+  }
+
+  clearSelection() {
+    if (!this.plot) {
+      return;
+    }
+    this.isClearingSelection = true;
+    this.plot.setSelect({ left: 0, width: 0, top: 0, height: 0 }, false);
+    queueMicrotask(() => {
+      this.isClearingSelection = false;
+    });
   }
 
   updateValuePanel(cursorX) {

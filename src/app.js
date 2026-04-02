@@ -1,11 +1,11 @@
-import { TelemetryDatabase } from "./db.js?v=20260403b";
+import { TelemetryDatabase } from "./db.js?v=20260403d";
 import {
   buildChartModel,
   buildLapContext,
   buildLapSummaries,
   formatCursorDistance,
-} from "./normalize.js?v=20260403b";
-import { TelemetryChartCard } from "./charts.js?v=20260403b";
+} from "./normalize.js?v=20260403d";
+import { TelemetryChartCard } from "./charts.js?v=20260403d";
 
 const SAMPLE_URL = "./data/Paul%20Ricard%20Circuit_P_2026-04-02T19_40_19Z.duckdb";
 const DEFAULT_CHANNELS = ["Ground Speed", "Throttle Pos", "Brake Pos", "Steering Pos", "Gear"];
@@ -24,6 +24,7 @@ const state = {
   selectedChannels: [],
   chartCards: new Map(),
   cursorX: 0,
+  zoomRange: null,
   sidebarCollapsed: false,
   resizeFrame: 0,
 };
@@ -42,10 +43,16 @@ const els = {
   chartStack: document.querySelector("#chart-stack"),
   workspaceTitle: document.querySelector("#workspace-title"),
   cursorReadout: document.querySelector("#cursor-readout"),
+  zoomInButton: document.querySelector("#zoom-in-button"),
+  zoomOutButton: document.querySelector("#zoom-out-button"),
+  zoomResetButton: document.querySelector("#zoom-reset-button"),
   resetDefaultsButton: document.querySelector("#reset-defaults-button"),
   sidebarToggleButton: document.querySelector("#sidebar-toggle-button"),
   sidebarToggleIcon: document.querySelector("#sidebar-toggle-icon"),
 };
+
+const ZOOM_MIN_WIDTH = 150;
+const ZOOM_FACTOR = 1.8;
 
 function saveJson(key, value) {
   localStorage.setItem(key, JSON.stringify(value));
@@ -105,6 +112,60 @@ function setStatus(text, tone = "idle") {
 
 function setWorkspaceTitle(text) {
   els.workspaceTitle.textContent = text;
+}
+
+function getFullZoomRange() {
+  const max = state.lapContext?.lapDistance.length ?? 0;
+  return { min: 0, max };
+}
+
+function clampZoomRange(range) {
+  const full = getFullZoomRange();
+  const lapLength = full.max;
+  if (!lapLength) {
+    return full;
+  }
+
+  const minWidth = Math.min(ZOOM_MIN_WIDTH, lapLength);
+  let min = Math.max(0, Math.min(range.min, lapLength));
+  let max = Math.max(0, Math.min(range.max, lapLength));
+  if (max < min) {
+    [min, max] = [max, min];
+  }
+  if (max - min < minWidth) {
+    const center = (min + max) / 2;
+    min = center - minWidth / 2;
+    max = center + minWidth / 2;
+  }
+  if (min < 0) {
+    max -= min;
+    min = 0;
+  }
+  if (max > lapLength) {
+    min -= max - lapLength;
+    max = lapLength;
+  }
+
+  return {
+    min: Math.max(0, min),
+    max: Math.min(lapLength, max),
+  };
+}
+
+function updateZoomControls() {
+  const hasLap = Boolean(state.lapContext);
+  const hasCharts = state.chartCards.size > 0;
+  const full = getFullZoomRange();
+  const range = state.zoomRange ?? full;
+  const isZoomed =
+    hasLap &&
+    hasCharts &&
+    (Math.abs(range.min - full.min) > 0.5 || Math.abs(range.max - full.max) > 0.5);
+  const canZoomIn = hasLap && hasCharts && range.max - range.min > ZOOM_MIN_WIDTH + 1;
+
+  els.zoomInButton.disabled = !canZoomIn;
+  els.zoomOutButton.disabled = !isZoomed;
+  els.zoomResetButton.disabled = !isZoomed;
 }
 
 function setCursorReadout() {
@@ -212,6 +273,7 @@ function clearCharts() {
       <p>Use the channel list on the left to add telemetry plots for the selected lap.</p>
     </div>
   `;
+  updateZoomControls();
 }
 
 function ensureChartHost() {
@@ -224,6 +286,7 @@ function ensureChartHost() {
 function resizeCharts() {
   for (const card of state.chartCards.values()) {
     card.resize();
+    card.setZoomRange(state.zoomRange ?? getFullZoomRange());
   }
 }
 
@@ -251,13 +314,16 @@ async function refreshChart(channelName) {
       container: els.chartStack,
       onRemove: removeChart,
       onCursorChange: handleCursorChange,
+      onZoomRangeChange: applyZoomRange,
+      onResetZoom: resetZoom,
     });
     state.chartCards.set(channelName, card);
   }
 
   card.resize();
-  card.render(model, state.lapContext);
+  card.render(model, state.lapContext, state.zoomRange ?? getFullZoomRange());
   card.updateValuePanel(state.cursorX);
+  updateZoomControls();
 }
 
 async function renderCharts() {
@@ -280,10 +346,66 @@ function updateAllValuePanels() {
     card.updateValuePanel(state.cursorX);
   }
   setCursorReadout();
+  updateZoomControls();
 }
 
 function handleCursorChange(xValue) {
   state.cursorX = Math.max(0, Math.min(xValue, state.lapContext?.lapDistance.length ?? xValue));
+  updateAllValuePanels();
+}
+
+function applyZoomRange(range) {
+  if (!state.lapContext) {
+    return;
+  }
+
+  const nextRange = clampZoomRange(range);
+  state.zoomRange = nextRange;
+  state.cursorX = Math.max(nextRange.min, Math.min(state.cursorX, nextRange.max));
+
+  for (const card of state.chartCards.values()) {
+    card.setZoomRange(nextRange);
+  }
+
+  updateAllValuePanels();
+}
+
+function zoomRelative(factor) {
+  if (!state.lapContext) {
+    return;
+  }
+
+  const current = state.zoomRange ?? getFullZoomRange();
+  const full = getFullZoomRange();
+  const width = current.max - current.min;
+  const center = Math.max(current.min, Math.min(state.cursorX || (current.min + width / 2), current.max));
+  const nextWidth = factor > 1 ? width / factor : width * (1 / Math.max(factor, 0.0001));
+  const unclamped = {
+    min: center - nextWidth / 2,
+    max: center + nextWidth / 2,
+  };
+  const nextRange = clampZoomRange(unclamped);
+
+  if (nextRange.max - nextRange.min >= full.max - full.min - 1) {
+    state.zoomRange = full;
+  } else {
+    state.zoomRange = nextRange;
+  }
+
+  for (const card of state.chartCards.values()) {
+    card.setZoomRange(state.zoomRange);
+  }
+  updateAllValuePanels();
+}
+
+function resetZoom() {
+  if (!state.lapContext) {
+    return;
+  }
+  state.zoomRange = getFullZoomRange();
+  for (const card of state.chartCards.values()) {
+    card.setZoomRange(state.zoomRange);
+  }
   updateAllValuePanels();
 }
 
@@ -301,6 +423,7 @@ function removeChart(channelName) {
   }
 
   renderChannelMenu();
+  updateZoomControls();
 }
 
 async function addChart(channelName) {
@@ -337,6 +460,7 @@ async function selectLap(lapNumber) {
   const lapDistRows = await state.db.getTableRows("Lap Dist");
   state.lapContext = buildLapContext(state.overview, lap, lapDistRows);
   state.cursorX = 0;
+  state.zoomRange = getFullZoomRange();
 
   renderLapOptions();
   setWorkspaceTitle(
@@ -424,6 +548,13 @@ els.resetDefaultsButton.addEventListener("click", async () => {
   await resetDefaultCharts();
   renderChannelMenu();
 });
+els.zoomInButton.addEventListener("click", () => {
+  zoomRelative(ZOOM_FACTOR);
+});
+els.zoomOutButton.addEventListener("click", () => {
+  zoomRelative(1 / ZOOM_FACTOR);
+});
+els.zoomResetButton.addEventListener("click", resetZoom);
 els.sidebarToggleButton.addEventListener("click", () => {
   setSidebarCollapsed(!state.sidebarCollapsed);
 });
@@ -445,4 +576,5 @@ applySidebarState();
 renderMetadata();
 renderChannelMenu();
 setCursorReadout();
+updateZoomControls();
 setWorkspaceTitle("No telemetry loaded");

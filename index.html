@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LMU Telemetry Visualizer</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.min.css" />
-    <link rel="stylesheet" href="./styles.css?v=20260403b" />
+    <link rel="stylesheet" href="./styles.css?v=20260403d" />
   </head>
   <body>
     <div id="app-shell" class="app-shell">
@@ -102,6 +102,11 @@
             <h2 id="workspace-title">No telemetry loaded</h2>
           </div>
           <div class="workspace-meta">
+            <div class="zoom-controls">
+              <button id="zoom-in-button" class="chip-button" type="button" disabled>+</button>
+              <button id="zoom-out-button" class="chip-button" type="button" disabled>-</button>
+              <button id="zoom-reset-button" class="chip-button" type="button" disabled>Reset</button>
+            </div>
             <span class="workspace-meta-label">Position</span>
             <span id="cursor-readout" class="workspace-meta-value">n/a</span>
           </div>
@@ -116,6 +121,6 @@
       </main>
     </div>
 
-    <script type="module" src="./src/app.js?v=20260403b"></script>
+    <script type="module" src="./src/app.js?v=20260403d"></script>
   </body>
 </html>
