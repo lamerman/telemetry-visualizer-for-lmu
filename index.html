@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LMU Telemetry Visualizer</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.min.css" />
+    <link rel="stylesheet" href="./styles.css?v=20260402b" />
+  </head>
+  <body>
+    <div id="app-shell" class="app-shell">
+      <button
+        id="sidebar-toggle-button"
+        class="sidebar-toggle-button"
+        type="button"
+        aria-label="Hide controls"
+        title="Hide controls"
+      >
+        <span id="sidebar-toggle-icon" aria-hidden="true">&lt;&lt;</span>
+      </button>
+
+      <aside class="sidebar">
+        <div class="brand">
+          <p class="eyebrow">Le Mans Ultimate</p>
+          <h1>Telemetry Visualizer</h1>
+          <p class="lede">
+            Open a local DuckDB telemetry export, pick a lap, and stack synchronized charts.
+          </p>
+        </div>
+
+        <section class="panel">
+          <h2>File</h2>
+          <label class="file-picker">
+            <span>Choose `.duckdb` file</span>
+            <input id="file-input" type="file" accept=".duckdb,.db" />
+          </label>
+          <button id="load-sample-button" class="secondary-button" type="button">
+            Load Bundled Sample
+          </button>
+          <p id="file-name" class="muted">No file loaded.</p>
+          <p id="status-line" class="status-line idle">Waiting for a telemetry file.</p>
+        </section>
+
+        <section class="panel">
+          <h2>Session</h2>
+          <dl id="session-metadata" class="metadata-list">
+            <div>
+              <dt>Track</dt>
+              <dd>Not loaded</dd>
+            </div>
+            <div>
+              <dt>Car</dt>
+              <dd>Not loaded</dd>
+            </div>
+            <div>
+              <dt>Driver</dt>
+              <dd>Not loaded</dd>
+            </div>
+            <div>
+              <dt>Weather</dt>
+              <dd>Not loaded</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="panel">
+          <h2>Lap</h2>
+          <label class="stacked-label" for="lap-select">
+            <span>Selected lap</span>
+            <select id="lap-select" disabled></select>
+          </label>
+          <div id="lap-summary" class="lap-summary muted">Load a file to inspect laps.</div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Charts</h2>
+            <button id="reset-defaults-button" class="text-button" type="button">
+              Reset defaults
+            </button>
+          </div>
+          <label class="stacked-label" for="channel-search">
+            <span>Add chart</span>
+            <input
+              id="channel-search"
+              type="search"
+              placeholder="Search channels"
+              autocomplete="off"
+              disabled
+            />
+          </label>
+          <div id="channel-results" class="channel-results empty">
+            Load a file to browse channels.
+          </div>
+        </section>
+      </aside>
+
+      <main class="workspace">
+        <header class="workspace-header">
+          <div>
+            <p class="eyebrow">Lap View</p>
+            <h2 id="workspace-title">No telemetry loaded</h2>
+          </div>
+          <div class="workspace-meta">
+            <span id="cursor-readout">Cursor: n/a</span>
+          </div>
+        </header>
+
+        <section id="chart-stack" class="chart-stack empty-state">
+          <div class="empty-message">
+            <h3>No charts yet</h3>
+            <p>Load the sample or choose a DuckDB file, then add channels from the sidebar.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./src/app.js?v=20260402b"></script>
+  </body>
+</html>

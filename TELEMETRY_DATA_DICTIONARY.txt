@@ -1,0 +1,197 @@
+Le Mans Ultimate Telemetry Data Dictionary
+Generated from:
+/Users/lamerman/work/lemansultimate/data/Paul Ricard Circuit_P_2026-04-02T19_40_19Z.duckdb
+
+Scope
+- This file describes the schema and observed contents of the DuckDB telemetry export.
+- Channel and event names come directly from the database.
+- Frequencies and units come from channelsList/eventsList.
+- Meanings are inferred from the signal names and common motorsport telemetry conventions unless the meaning is explicit.
+- Wherever the exact semantic meaning is uncertain, that is called out as "inferred" or "ambiguous".
+
+High-level structure
+- metadata(key, value): recording-level metadata such as track, car, driver, session and setup.
+- channelsList(channelName, frequency, unit): catalog of sampled telemetry channels.
+- eventsList(eventName, unit): catalog of timestamped event/state tables.
+- One table per channel or event.
+- Sampled channel tables usually do NOT store an explicit timestamp column.
+- Event/state tables DO store explicit timestamps in a ts column.
+
+Timestamp model
+- GPS Time is the master sampled timeline in this recording.
+- GPS Time frequency: 100 Hz.
+- GPS Time start: 1927.30 s.
+- GPS Time end: 2403.85 s.
+- Recording duration: 476.55 s.
+- For channel tables without ts, the timestamp is implicit:
+  timestamp = recording_start + (zero_based_row_index / frequency_hz)
+- Example: a 50 Hz channel with 23828 rows aligns with 476.56 s of sampled data.
+
+Subchannel conventions
+- Scalar sampled channels use one column: value.
+- Scalar event tables usually use two columns: ts, value.
+- 4-corner channels/events use value1, value2, value3, value4.
+- Based on tire, wheel and suspension naming, value1..value4 are most likely ordered:
+  FL, FR, RL, RR.
+- This FL/FR/RL/RR mapping is inferred, not explicitly documented in the DB schema.
+
+Lap and session observations
+- Session type: Practice.
+- Track: Paul Ricard Circuit.
+- Layout: Paul Ricard - 1A.
+- Car: Ferrari AF Corse 2025 #50:LM.
+- Driver: Alexander Ponomarev.
+- Weather: Partially Cloudy.
+- Recorded laps present in Lap event table: 8, 9, 10, 11, 12.
+- Lap 12 is partial; the recording ends 2.33 s into that lap.
+
+Metadata keys observed in this file
+- CarClass = Hyper
+- CarName = Ferrari AF Corse 2025 #50:LM
+- CarSetup = large JSON blob describing setup values, ranges and labels
+- DriverName = Alexander Ponomarev
+- RecordingTime = 2026-04-02T19_40_19Z
+- SessionTime = 14:32:07
+- SessionType = Practice
+- SteamID = 0
+- TrackLayout = Paul Ricard - 1A
+- TrackName = Paul Ricard Circuit
+- Version = 1
+- WeatherConditions = Partially Cloudy
+
+Channel dictionary
+Format:
+name | frequency | unit | columns | rows in this file | meaning
+
+Ambient Temperature | 1 Hz | C | value(FLOAT) | 477 | Ambient air temperature around the car.
+Brake Pos | 50 Hz | % | value(FLOAT) | 23828 | Brake pedal position after filtering/scaling.
+Brake Pos Unfiltered | 50 Hz | % | value(FLOAT) | 23828 | Raw brake pedal input before filtering or smoothing.
+Brake Thickness | 10 Hz | % | value1..value4(FLOAT) | 4766 | Brake thickness or remaining brake material per corner; exact interpretation is inferred from the name and % unit.
+Brakes Air Temp | 50 Hz | C | value1..value4(FLOAT) | 23828 | Brake cooling air temperature per corner.
+Brakes Force | 50 Hz | % | value1..value4(FLOAT) | 23828 | Brake force or brake application level per corner.
+Brakes Temp | 50 Hz | C | value1..value4(FLOAT) | 23828 | Brake temperature per corner.
+Clutch Pos | 50 Hz | % | value(FLOAT) | 23828 | Clutch pedal or clutch actuator position.
+Clutch Pos Unfiltered | 50 Hz | % | value(FLOAT) | 23828 | Raw clutch input before filtering or smoothing.
+Clutch RPM | 100 Hz | RPM | value(FLOAT) | 47656 | Clutch rotational speed as reported by the sim.
+Engine Oil Temp | 7 Hz | C | value(FLOAT) | 3345 | Engine oil temperature.
+Engine RPM | 100 Hz | RPM | value(FLOAT) | 47656 | Engine speed.
+Engine Water Temp | 7 Hz | C | value(FLOAT) | 3345 | Engine coolant/water temperature.
+FFB Output | 100 Hz | % | value(FLOAT) | 47656 | Force-feedback output level produced by the sim.
+Front3rdDeflection | 100 Hz | m | value(FLOAT) | 47656 | Front third spring/heave element deflection.
+FrontRideHeight | 100 Hz | m | value(FLOAT) | 47656 | Front ride height.
+Fuel Level | 20 Hz | L | value(FLOAT) | 9532 | Fuel remaining in liters.
+G Force Lat | 10 Hz | G | value(FLOAT) | 4766 | Lateral acceleration in g.
+G Force Long | 10 Hz | G | value(FLOAT) | 4766 | Longitudinal acceleration in g.
+G Force Vert | 10 Hz | G | value(FLOAT) | 4766 | Vertical acceleration in g.
+GPS Latitude | 10 Hz | deg | value(FLOAT) | 4766 | GPS latitude.
+GPS Longitude | 10 Hz | deg | value(FLOAT) | 4766 | GPS longitude.
+GPS Speed | 10 Hz | m/s | value(FLOAT) | 4766 | Speed derived from GPS.
+GPS Time | 100 Hz | s | value(DOUBLE) | 47656 | Master time axis used to align sampled channels.
+Ground Speed | 100 Hz | km/h | value(FLOAT) | 47656 | Vehicle ground speed.
+Lap Dist | 10 Hz | m | value(FLOAT) | 4766 | Distance traveled within the current lap.
+OverheatingState | 2 Hz | none | value(BOOLEAN) | 954 | Thermal overheat state flag.
+Path Lateral | 10 Hz | m | value(FLOAT) | 4766 | Lateral offset from the reference path/racing line; inferred from the name.
+Rear3rdDeflection | 100 Hz | m | value(FLOAT) | 47656 | Rear third spring/heave element deflection.
+RearRideHeight | 100 Hz | m | value(FLOAT) | 47656 | Rear ride height.
+Regen Rate | 100 Hz | kW | value(FLOAT) | 47656 | Hybrid regeneration power rate.
+RideHeights | 100 Hz | m | value1..value4(FLOAT) | 47656 | Ride height at four corners; likely FL, FR, RL, RR.
+SoC | 20 Hz | % | value(FLOAT) | 9532 | Battery state of charge.
+Steering Pos | 100 Hz | % | value(FLOAT) | 47656 | Steering input position.
+Steering Pos Unfiltered | 100 Hz | % | value(FLOAT) | 47656 | Raw steering input before filtering or smoothing.
+Steering Shaft Torque | 100 Hz | Nm | value(FLOAT) | 47656 | Steering shaft torque.
+Susp Pos | 100 Hz | m | value1..value4(FLOAT) | 47656 | Suspension position/travel per corner; likely FL, FR, RL, RR.
+Throttle Pos | 50 Hz | % | value(FLOAT) | 23828 | Throttle pedal position after filtering/scaling.
+Throttle Pos Unfiltered | 50 Hz | % | value(FLOAT) | 23828 | Raw throttle input before filtering or smoothing.
+Time Behind Next | 2 Hz | s | value(FLOAT) | 954 | Time gap to the next car ahead.
+Total Dist | 10 Hz | m | value(FLOAT) | 4766 | Total distance traveled in the session.
+Track Edge | 10 Hz | m | value(FLOAT) | 4766 | Track edge distance/offset metric; name suggests distance to edge but exact sign convention is ambiguous.
+Track Temperature | 1 Hz | C | value(FLOAT) | 477 | Track surface temperature.
+Turbo Boost Pressure | 100 Hz | Pa | value(FLOAT) | 47656 | Turbo boost pressure.
+Tyres Wear | 10 Hz | % | value1..value4(FLOAT) | 4766 | Tire wear or remaining life per corner.
+TyresCarcassTemp | 5 Hz | C | value1..value4(FLOAT) | 2383 | Tire carcass temperature per corner.
+TyresPressure | 10 Hz | kPa | value1..value4(FLOAT) | 4766 | Tire pressure per corner.
+TyresRimTemp | 50 Hz | C | value1..value4(FLOAT) | 23828 | Wheel rim temperature per corner.
+TyresRubberTemp | 10 Hz | C | value1..value4(FLOAT) | 4766 | Tire rubber temperature per corner.
+TyresTempCentre | 100 Hz | C | value1..value4(FLOAT) | 47656 | Center tread temperature per corner.
+TyresTempLeft | 100 Hz | C | value1..value4(FLOAT) | 47656 | Left-side tread temperature per corner.
+TyresTempRight | 100 Hz | C | value1..value4(FLOAT) | 47656 | Right-side tread temperature per corner.
+Virtual Energy | 20 Hz | % | value(FLOAT) | 9532 | Game-specific energy budget or virtual energy percentage; exact semantics are LMU-specific.
+Wheel Speed | 100 Hz | m/s | value1..value4(FLOAT) | 47656 | Wheel linear speed per corner.
+Wind Heading | 1 Hz | deg | value(FLOAT) | 477 | Wind direction/heading.
+Wind Speed | 1 Hz | m/s | value(FLOAT) | 477 | Wind speed.
+
+Event/state dictionary
+Format:
+name | unit | columns | rows in this file | meaning
+
+ABS | none | ts(DOUBLE), value(BOOLEAN) | 1 | Anti-lock braking system intervention state changes.
+ABSLevel | none | ts(DOUBLE), value(UTINYINT) | 1 | ABS level or map setting changes.
+AntiStall Activated | none | ts(DOUBLE), value(BOOLEAN) | 1 | Anti-stall activation state.
+Best LapTime | s | ts(DOUBLE), value(FLOAT) | 1 | Best lap time achieved so far in the session.
+Best Sector1 | s | ts(DOUBLE), value(FLOAT) | 1 | Best sector 1 time achieved so far.
+Best Sector2 | s | ts(DOUBLE), value(FLOAT) | 1 | Best sector 2 time achieved so far.
+Brake Bias Rear | none | ts(DOUBLE), value(FLOAT) | 1 | Rear brake bias setting; likely rearward percentage or normalized bias value.
+Brake Migration | none | ts(DOUBLE), value(FLOAT) | 1 | Brake migration setting value.
+CloudDarkness | % | ts(DOUBLE), value(BOOLEAN) | 1 | Weather/cloud darkness state. Catalog says percent, but this sample stores BOOLEAN, so treat with caution.
+Current LapTime | s | ts(DOUBLE), value(FLOAT) | 2 | Current lap time at event checkpoints.
+Current Sector | none | ts(DOUBLE), value(UTINYINT) | 13 | Current sector index/state. Observed values include 1, 2 and 0.
+Current Sector1 | s | ts(DOUBLE), value(FLOAT) | 3 | Running sector 1 time for the current lap.
+Current Sector2 | s | ts(DOUBLE), value(FLOAT) | 3 | Running sector 2 time for the current lap.
+Engine Max RPM | RPM | ts(DOUBLE), value(FLOAT) | 1 | Maximum or limiter RPM setting.
+Finish Status | none | ts(DOUBLE), value(UTINYINT) | 1 | Finish/session status code.
+FrontFlapActivated | none | ts(DOUBLE), value(BOOLEAN) | 1 | Front aero flap activation state.
+FuelMixtureMap | none | ts(DOUBLE), value(UINTEGER) | 1 | Fuel mixture or engine map selection.
+Gear | none | ts(DOUBLE), value(TINYINT) | 423 | Gear changes. Observed values include 0 between shifts and 1..7 in gear.
+Headlights State | On/Off | ts(DOUBLE), value(BOOLEAN) | 1 | Headlights state.
+In Pits | none | ts(DOUBLE), value(UTINYINT) | 2 | Pit-lane/pit-box state code.
+Lap | none | ts(DOUBLE), value(USMALLINT) | 5 | Lap number changes. This recording begins on lap 8.
+Lap Time | s | ts(DOUBLE), value(FLOAT) | 2 | Completed lap time values.
+Last Sector1 | s | ts(DOUBLE), value(FLOAT) | 5 | Last completed sector 1 time.
+Last Sector2 | s | ts(DOUBLE), value(FLOAT) | 5 | Last completed sector 2 time.
+LastImpactMagnitude | none | ts(DOUBLE), value(BOOLEAN) | 1 | Impact magnitude event according to its name, but this sample stores BOOLEAN, so exact semantics are unclear.
+LaunchControlActive | none | ts(DOUBLE), value(BOOLEAN) | 1 | Launch control active state.
+Minimum Path Wetness | % | ts(DOUBLE), value(FLOAT) | 1 | Minimum wetness on the driving path.
+OffpathWetness | % | ts(DOUBLE), value(BOOLEAN) | 1 | Off-line/off-path wetness according to its name, but BOOLEAN storage suggests a state flag in this sample.
+RearFlapActivated | none | ts(DOUBLE), value(BOOLEAN) | 1 | Rear aero flap activation state.
+RearFlapLegalStatus | none | ts(DOUBLE), value(BOOLEAN) | 1 | Whether rear flap use is currently legal.
+Sector1 Flag | none | ts(DOUBLE), value(UTINYINT) | 1 | Sector 1 flag state code.
+Sector2 Flag | none | ts(DOUBLE), value(UTINYINT) | 1 | Sector 2 flag state code.
+Sector3 Flag | none | ts(DOUBLE), value(UTINYINT) | 1 | Sector 3 flag state code.
+Speed Limiter | none | ts(DOUBLE), value(BOOLEAN) | 2 | Pit speed limiter state changes.
+SurfaceTypes | none | ts(DOUBLE), value1..value4(UTINYINT) | 1845 | Surface type code under each tire contact patch; likely FL, FR, RL, RR.
+TC | none | ts(DOUBLE), value(BOOLEAN) | 1435 | Traction control intervention active state.
+TCCut | none | ts(DOUBLE), value(UTINYINT) | 1 | Traction control cut setting or status code.
+TCLevel | none | ts(DOUBLE), value(UTINYINT) | 1 | Traction control level setting.
+TCSlipAngle | none | ts(DOUBLE), value(UTINYINT) | 1 | Traction control slip-angle target/setting.
+TyresCompound | none | ts(DOUBLE), value1..value4(UINTEGER) | 1 | Tire compound code per corner; likely FL, FR, RL, RR.
+WheelsDetached | none | ts(DOUBLE), value1..value4(UTINYINT) | 1 | Wheel-detached state code per corner; likely FL, FR, RL, RR.
+Yellow Flag State | none | ts(DOUBLE), value(UTINYINT) | 1 | Yellow-flag state code.
+
+Signals that are especially useful for a lap visualizer
+- Timeline anchor: GPS Time.
+- Lap segmentation: Lap, Lap Time, Current Sector, Last Sector1, Last Sector2.
+- Driver inputs: Throttle Pos, Brake Pos, Steering Pos, Clutch Pos, Gear.
+- Speed and distance: Ground Speed, GPS Speed, Lap Dist, Total Dist.
+- Positioning: GPS Latitude, GPS Longitude, Path Lateral, Track Edge.
+- Vehicle state: Engine RPM, Turbo Boost Pressure, Regen Rate, SoC, Fuel Level.
+- Tire and chassis state: TyresPressure, TyresTempLeft/Centre/Right, TyresWear, Wheel Speed, Susp Pos, RideHeights, Brakes Temp.
+- Flags and controls: Speed Limiter, In Pits, TC, ABS, Yellow Flag State, Headlights State.
+
+Recommended normalization for a web app
+- Build one canonical per-lap time axis from GPS Time.
+- Join sampled channels onto that axis by sample index and frequency.
+- Join event tables by carrying the last known value forward from each ts.
+- Expand 4-corner channels into explicit names:
+  value1 -> FL
+  value2 -> FR
+  value3 -> RL
+  value4 -> RR
+- Expose both lap-relative time and lap distance as x-axis choices.
+- Treat boolean/code-like event tables separately from continuous channels.
+
+Known ambiguities and caveats
+- Several event tables have names/units that suggest analog values but are stored as BOOLEAN in this sample, notably CloudDarkness, LastImpactMagnitude and OffpathWetness.
+- Track Edge sign convention is unknown from the schema alone.
+- Brake Thickness may represent thickness, wear or remaining life rather than a literal percent thickness.
+- Virtual Energy is game-specific and likely tied to LMU's hybrid/energy model.
+- The exact ordering of value1..value4 is inferred from convention and should be validated against an obvious asymmetric maneuver if perfect certainty is required.
