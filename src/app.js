@@ -108,7 +108,7 @@ function setWorkspaceTitle(text) {
 }
 
 function setCursorReadout() {
-  els.cursorReadout.textContent = `Cursor: ${formatCursorDistance(state.cursorX)}`;
+  els.cursorReadout.textContent = formatCursorDistance(state.cursorX);
 }
 
 function renderMetadata() {

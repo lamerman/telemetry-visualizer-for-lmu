@@ -43,11 +43,19 @@ export class TelemetryChartCard {
     titleBlock.className = "chart-title-block";
     const title = document.createElement("h3");
     title.textContent = this.definition.name;
-    const subtitle = document.createElement("p");
-    subtitle.textContent = this.definition.isMultiValue
-      ? `${this.definition.unit || "no unit"} • four corners`
-      : this.definition.unit || "no unit";
-    titleBlock.append(title, subtitle);
+    const meta = document.createElement("div");
+    meta.className = "chart-title-meta";
+    const unit = document.createElement("span");
+    unit.className = "chart-unit";
+    unit.textContent = this.definition.unit || "no unit";
+    meta.append(unit);
+    if (this.definition.isMultiValue) {
+      const detail = document.createElement("span");
+      detail.className = "chart-meta-detail";
+      detail.textContent = "four corners";
+      meta.append(detail);
+    }
+    titleBlock.append(title, meta);
 
     const removeButton = document.createElement("button");
     removeButton.className = "remove-button";
