@@ -1,11 +1,11 @@
-import { TelemetryDatabase } from "./db.js?v=20260402b";
+import { TelemetryDatabase } from "./db.js?v=20260403b";
 import {
   buildChartModel,
   buildLapContext,
   buildLapSummaries,
   formatCursorDistance,
-} from "./normalize.js?v=20260402b";
-import { TelemetryChartCard } from "./charts.js?v=20260402b";
+} from "./normalize.js?v=20260403b";
+import { TelemetryChartCard } from "./charts.js?v=20260403b";
 
 const SAMPLE_URL = "./data/Paul%20Ricard%20Circuit_P_2026-04-02T19_40_19Z.duckdb";
 const DEFAULT_CHANNELS = ["Ground Speed", "Throttle Pos", "Brake Pos", "Steering Pos", "Gear"];

@@ -1,4 +1,4 @@
-const DEFAULT_COLORS = ["#b6411f", "#2f6d73", "#7c5031", "#5d7f39"];
+const DEFAULT_COLORS = ["#f26b2d", "#35b8c8", "#d9a441", "#90c74a"];
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));

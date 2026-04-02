@@ -2,6 +2,8 @@ import uPlot from "https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.esm.js";
 
 const SYNC_KEY = "lmu-telemetry-sync";
 const PLOT_HEIGHT = 280;
+const AXIS_COLOR = "#d6cec2";
+const GRID_COLOR = "rgba(255, 245, 230, 0.08)";
 
 function createSeriesOptions(model) {
   return [
@@ -32,7 +34,7 @@ export class TelemetryChartCard {
 
   buildDom() {
     this.root = document.createElement("article");
-    this.root.className = "chart-card";
+    this.root.className = `chart-card ${this.definition.isMultiValue ? "multi-value" : "single-value"}`;
 
     const header = document.createElement("header");
     header.className = "chart-card-header";
@@ -83,7 +85,7 @@ export class TelemetryChartCard {
 
   measurePlotWidth() {
     const hostWidth = Math.floor(this.plotHost.getBoundingClientRect().width);
-    return Math.max(320, hostWidth - 10);
+    return Math.max(320, hostWidth - 4);
   }
 
   render(model, lapContext) {
@@ -98,7 +100,7 @@ export class TelemetryChartCard {
     const options = {
       width: this.width,
       height: PLOT_HEIGHT,
-      padding: [12, 10, 12, 6],
+      padding: [4, 4, 2, 2],
       focus: { prox: 32 },
       select: { show: false },
       legend: { show: false },
@@ -114,11 +116,15 @@ export class TelemetryChartCard {
       },
       axes: [
         {
+          size: 24,
+          stroke: AXIS_COLOR,
           values: (u, splits) => splits.map((value) => value.toFixed(0)),
-          grid: { show: true },
-          ticks: { show: false },
+          grid: { show: true, stroke: GRID_COLOR },
+          ticks: { show: false, stroke: AXIS_COLOR },
         },
         {
+          size: 42,
+          stroke: AXIS_COLOR,
           values: (u, splits) =>
             splits.map((value) => {
               if (Math.abs(value) >= 100) {
@@ -129,8 +135,8 @@ export class TelemetryChartCard {
               }
               return value.toFixed(3).replace(/\.?0+$/, "");
             }),
-          grid: { show: true },
-          ticks: { show: false },
+          grid: { show: true, stroke: GRID_COLOR },
+          ticks: { show: false, stroke: AXIS_COLOR },
         },
       ],
       series: createSeriesOptions(model),

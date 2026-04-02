@@ -1,6 +1,6 @@
 # LMU Telemetry Visualizer
 
-Static browser app for exploring a Le Mans Ultimate telemetry DuckDB export one lap at a time.
+Static browser app for exploring an LMU telemetry DuckDB export one lap at a time.
 
 ## What it does
 
