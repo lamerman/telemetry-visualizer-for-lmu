@@ -130,6 +130,79 @@ export function buildLapContext(overview, selectedLap, lapDistRows) {
   };
 }
 
+export function buildTrackMapModel(overview, latitudeRows, longitudeRows, lapContext) {
+  const latFrequency =
+    overview.channelDefs.find((channel) => channel.name === "GPS Latitude")?.frequency ?? 10;
+  const lonFrequency =
+    overview.channelDefs.find((channel) => channel.name === "GPS Longitude")?.frequency ?? 10;
+  const frequency = Math.min(latFrequency, lonFrequency) || latFrequency || lonFrequency || 10;
+  const count = Math.min(latitudeRows.length, longitudeRows.length);
+  const rawPoints = [];
+
+  for (let index = 0; index < count; index += 1) {
+    const time = lapContext.recordingStart + index / frequency;
+    if (time < lapContext.startTs || time >= lapContext.endTs) {
+      continue;
+    }
+
+    const latitude = latitudeRows[index]?.value;
+    const longitude = longitudeRows[index]?.value;
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      continue;
+    }
+
+    const distance = clamp(lapContext.distanceAtTime(time), 0, lapContext.lapDistance.length);
+    rawPoints.push({ distance, latitude, longitude });
+  }
+
+  if (rawPoints.length < 2) {
+    return null;
+  }
+
+  const points = rawPoints.filter((point, index) => {
+    if (index === 0) {
+      return true;
+    }
+    const previous = rawPoints[index - 1];
+    return point.latitude !== previous.latitude || point.longitude !== previous.longitude;
+  });
+
+  const latitudes = points.map((point) => point.latitude);
+  const longitudes = points.map((point) => point.longitude);
+  const minLatitude = Math.min(...latitudes);
+  const maxLatitude = Math.max(...latitudes);
+  const minLongitude = Math.min(...longitudes);
+  const maxLongitude = Math.max(...longitudes);
+
+  const viewSize = 220;
+  const padding = 18;
+  const lonSpan = Math.max(maxLongitude - minLongitude, 1e-9);
+  const latSpan = Math.max(maxLatitude - minLatitude, 1e-9);
+  const scale = (viewSize - padding * 2) / Math.max(lonSpan, latSpan);
+  const offsetX = (viewSize - lonSpan * scale) / 2;
+  const offsetY = (viewSize - latSpan * scale) / 2;
+
+  const projected = points.map((point) => ({
+    distance: point.distance,
+    x: offsetX + (point.longitude - minLongitude) * scale,
+    y: offsetY + (maxLatitude - point.latitude) * scale,
+  }));
+
+  const pathData = projected
+    .map((point, index) => `${index === 0 ? "M" : "L"}${point.x.toFixed(2)} ${point.y.toFixed(2)}`)
+    .join(" ");
+  const distances = projected.map((point) => point.distance);
+
+  return {
+    viewBox: `0 0 ${viewSize} ${viewSize}`,
+    pathData,
+    startPoint: projected[0],
+    markerAtDistance(targetDistance) {
+      return projected[nearestIndex(distances, targetDistance)];
+    },
+  };
+}
+
 function buildValueFormatter(unit) {
   return (value) => {
     if (value == null || Number.isNaN(value)) {

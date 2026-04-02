@@ -1,11 +1,12 @@
-import { TelemetryDatabase } from "./db.js?v=20260403d";
+import { TelemetryDatabase } from "./db.js?v=20260403e";
 import {
   buildChartModel,
   buildLapContext,
   buildLapSummaries,
+  buildTrackMapModel,
   formatCursorDistance,
-} from "./normalize.js?v=20260403d";
-import { TelemetryChartCard } from "./charts.js?v=20260403d";
+} from "./normalize.js?v=20260403e";
+import { TelemetryChartCard } from "./charts.js?v=20260403e";
 
 const SAMPLE_URL = "./data/Paul%20Ricard%20Circuit_P_2026-04-02T19_40_19Z.duckdb";
 const DEFAULT_CHANNELS = ["Ground Speed", "Throttle Pos", "Brake Pos", "Steering Pos", "Gear"];
@@ -25,6 +26,8 @@ const state = {
   chartCards: new Map(),
   cursorX: 0,
   zoomRange: null,
+  trackMap: null,
+  trackMapMarker: null,
   sidebarCollapsed: false,
   resizeFrame: 0,
 };
@@ -38,6 +41,8 @@ const els = {
   metadata: document.querySelector("#session-metadata"),
   lapSelect: document.querySelector("#lap-select"),
   lapSummary: document.querySelector("#lap-summary"),
+  trackMap: document.querySelector("#track-map"),
+  trackMapLabel: document.querySelector("#track-map-label"),
   channelSearch: document.querySelector("#channel-search"),
   channelResults: document.querySelector("#channel-results"),
   chartStack: document.querySelector("#chart-stack"),
@@ -170,6 +175,48 @@ function updateZoomControls() {
 
 function setCursorReadout() {
   els.cursorReadout.textContent = formatCursorDistance(state.cursorX);
+}
+
+function renderTrackMap() {
+  state.trackMapMarker = null;
+
+  if (!state.trackMap) {
+    els.trackMap.className = "track-map empty";
+    els.trackMap.innerHTML = `<div class="track-map-empty">Load a lap to render its GPS trace.</div>`;
+    els.trackMapLabel.textContent = "No lap";
+    return;
+  }
+
+  els.trackMap.className = "track-map";
+  els.trackMapLabel.textContent = state.selectedLap?.label ?? "Lap";
+  els.trackMap.innerHTML = `
+    <svg class="track-map-svg" viewBox="${state.trackMap.viewBox}" aria-label="Lap trajectory">
+      <path class="track-map-path" d="${state.trackMap.pathData}"></path>
+      <circle
+        class="track-map-start"
+        cx="${state.trackMap.startPoint.x.toFixed(2)}"
+        cy="${state.trackMap.startPoint.y.toFixed(2)}"
+        r="4"
+      ></circle>
+      <circle class="track-map-marker" cx="0" cy="0" r="5"></circle>
+    </svg>
+  `;
+  state.trackMapMarker = els.trackMap.querySelector(".track-map-marker");
+  updateTrackMapMarker();
+}
+
+function updateTrackMapMarker() {
+  if (!state.trackMap || !state.trackMapMarker) {
+    return;
+  }
+
+  const marker = state.trackMap.markerAtDistance(state.cursorX);
+  if (!marker) {
+    return;
+  }
+
+  state.trackMapMarker.setAttribute("cx", marker.x.toFixed(2));
+  state.trackMapMarker.setAttribute("cy", marker.y.toFixed(2));
 }
 
 function renderMetadata() {
@@ -346,6 +393,7 @@ function updateAllValuePanels() {
     card.updateValuePanel(state.cursorX);
   }
   setCursorReadout();
+  updateTrackMapMarker();
   updateZoomControls();
 }
 
@@ -457,12 +505,18 @@ async function selectLap(lapNumber) {
   }
 
   state.selectedLap = lap;
-  const lapDistRows = await state.db.getTableRows("Lap Dist");
+  const [lapDistRows, latitudeRows, longitudeRows] = await Promise.all([
+    state.db.getTableRows("Lap Dist"),
+    state.channelIndex.has("GPS Latitude") ? state.db.getTableRows("GPS Latitude") : Promise.resolve([]),
+    state.channelIndex.has("GPS Longitude") ? state.db.getTableRows("GPS Longitude") : Promise.resolve([]),
+  ]);
   state.lapContext = buildLapContext(state.overview, lap, lapDistRows);
+  state.trackMap = buildTrackMapModel(state.overview, latitudeRows, longitudeRows, state.lapContext);
   state.cursorX = 0;
   state.zoomRange = getFullZoomRange();
 
   renderLapOptions();
+  renderTrackMap();
   setWorkspaceTitle(
     `${state.overview.metadata.TrackName} • ${lap.label} • ${lap.description}`,
   );
@@ -574,6 +628,7 @@ if ("ResizeObserver" in window) {
 state.sidebarCollapsed = loadJson(STORAGE_KEYS.sidebarCollapsed, false) === true;
 applySidebarState();
 renderMetadata();
+renderTrackMap();
 renderChannelMenu();
 setCursorReadout();
 updateZoomControls();
