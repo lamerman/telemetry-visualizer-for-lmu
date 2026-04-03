@@ -1,4 +1,6 @@
-# LMU Telemetry Visualizer
+# Telemetry Visualizer for LMU
+
+Unofficial community project. Not affiliated with or endorsed by the game developers.
 
 Static browser app for exploring an LMU telemetry DuckDB export one lap at a time.
 
@@ -17,7 +19,7 @@ Static browser app for exploring an LMU telemetry DuckDB export one lap at a tim
 Because this app uses WebAssembly modules and web workers, serve it over HTTP instead of opening `index.html` via `file://`.
 
 ```bash
-cd /Users/lamerman/work/lemansultimate
+cd /Users/user/work/lemansultimate
 python3 -m http.server 8000
 ```
 
@@ -39,12 +41,12 @@ http://localhost:8000
 Playwright is installed into the local virtualenv in this workspace. The smoke test starts a temporary static server, opens Chromium headlessly, uploads the local sample DuckDB through the file picker, and checks that the default charts render.
 
 ```bash
-cd /Users/lamerman/work/lemansultimate
-.venv/bin/python /Users/lamerman/work/lemansultimate/tests/e2e_smoke.py
+cd /Users/user/work/lemansultimate
+.venv/bin/python /Users/user/work/lemansultimate/tests/e2e_smoke.py
 ```
 
 The script saves a screenshot to:
 
 ```text
-/Users/lamerman/work/lemansultimate/tmp-e2e-smoke.png
+/Users/user/work/lemansultimate/tmp-e2e-smoke.png
 ```
