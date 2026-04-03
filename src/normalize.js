@@ -405,6 +405,7 @@ export function buildChartModel(definition, rows, lapContext) {
   const renderData = [xData, ...series.map((item) => item.renderY)];
   const valuesAt = (targetX) =>
     series.map((seriesItem) => ({
+      key: seriesItem.key,
       label: seriesItem.label,
       color: seriesItem.color,
       value:

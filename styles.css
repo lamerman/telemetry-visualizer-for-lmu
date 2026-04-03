@@ -812,6 +812,7 @@ select {
 }
 
 .value-chip {
+  appearance: none;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -820,6 +821,27 @@ select {
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.07);
+  width: 100%;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+
+button.value-chip {
+  cursor: pointer;
+}
+
+button.value-chip:hover {
+  background: rgba(255, 255, 255, 0.065);
+}
+
+button.value-chip.series-hidden {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.05);
+}
+
+.value-chip.series-hidden .value-chip-label {
+  color: #8a8d92;
 }
 
 .value-chip-label {

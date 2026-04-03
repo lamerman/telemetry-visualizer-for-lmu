@@ -44,6 +44,7 @@ export class TelemetryChartCard {
     this.model = null;
     this.width = 0;
     this.pinnedX = null;
+    this.hiddenSeriesKeys = new Set();
     this.isClearingSelection = false;
     this.handleDoubleClick = (event) => {
       event.preventDefault();
@@ -176,6 +177,41 @@ export class TelemetryChartCard {
     return Math.max(320, hostWidth - 2);
   }
 
+  isSeriesVisible(seriesKey) {
+    return !this.hiddenSeriesKeys.has(seriesKey);
+  }
+
+  toggleSeriesVisibility(seriesKey) {
+    if (!this.plot || this.model.series.length <= 1) {
+      return;
+    }
+
+    const seriesIndex = this.model.series.findIndex((seriesItem) => seriesItem.key === seriesKey);
+    if (seriesIndex < 0) {
+      return;
+    }
+
+    const nextVisible = !this.isSeriesVisible(seriesKey);
+    if (nextVisible) {
+      this.hiddenSeriesKeys.delete(seriesKey);
+    } else {
+      this.hiddenSeriesKeys.add(seriesKey);
+    }
+
+    this.plot.setSeries(seriesIndex + 1, { show: nextVisible });
+    this.updateValuePanel(this.plot.posToVal(this.plot.cursor.left ?? 0, "x"));
+  }
+
+  applySeriesVisibility() {
+    if (!this.plot) {
+      return;
+    }
+
+    for (const [index, seriesItem] of this.model.series.entries()) {
+      this.plot.setSeries(index + 1, { show: this.isSeriesVisible(seriesItem.key) }, false);
+    }
+  }
+
   render(model, lapContext, zoomRange) {
     this.model = model;
 
@@ -281,6 +317,7 @@ export class TelemetryChartCard {
     this.root.__plot = this.plot;
     this.plotHost.querySelector(".u-over")?.addEventListener("dblclick", this.handleDoubleClick);
     this.plotHost.querySelector(".u-over")?.addEventListener("click", this.handleClick);
+    this.applySeriesVisibility();
     this.setZoomRange(zoomRange);
     this.updatePinnedMarker();
     this.updateValuePanel(0);
@@ -329,8 +366,15 @@ export class TelemetryChartCard {
     this.valuePanel.textContent = "";
 
     for (const value of values) {
-      const chip = document.createElement("div");
+      const chip = document.createElement(this.model.series.length > 1 ? "button" : "div");
       chip.className = "value-chip";
+      if (this.model.series.length > 1) {
+        chip.type = "button";
+        chip.addEventListener("click", () => this.toggleSeriesVisibility(value.key));
+      }
+
+      const isVisible = this.isSeriesVisible(value.key);
+      chip.classList.toggle("series-hidden", !isVisible);
 
       const label = document.createElement("span");
       label.className = "value-chip-label";
@@ -338,7 +382,7 @@ export class TelemetryChartCard {
 
       const number = document.createElement("span");
       number.className = "value-chip-number";
-      number.style.color = value.color;
+      number.style.color = isVisible ? value.color : "#7d7f83";
       number.textContent = value.formatted;
 
       chip.append(label, number);

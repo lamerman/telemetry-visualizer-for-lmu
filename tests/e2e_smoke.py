@@ -85,6 +85,12 @@ def marker_geometry(chart: Locator) -> dict[str, float]:
     )
 
 
+def chart_series_visibility(chart: Locator) -> list[bool]:
+    return chart.evaluate(
+        """(el) => el.__plot.series.slice(1).map((series) => series.show !== false)""",
+    )
+
+
 def move_mouse_to_fraction(page: Page, locator: Locator, x_fraction: float, y_fraction: float = 0.5) -> None:
     box = locator.bounding_box()
     assert box is not None
@@ -206,6 +212,29 @@ def test_pinned_marker_sync(page: Page, base_url: str) -> None:
     assert first["height"] > 0 and second["height"] > 0 and third["height"] > 0
 
 
+# Verifies that clicking a value chip in a multi-trace chart toggles only that trace off,
+# dims the chip, and leaves the rest of the chart visible.
+def test_multi_trace_chip_toggle(page: Page, base_url: str) -> None:
+    load_sample(page, base_url)
+
+    ride_heights = chart_by_name(page, "RideHeights")
+    chips = ride_heights.locator(".value-chip")
+    expect(chips).to_have_count(4)
+    assert chart_series_visibility(ride_heights) == [True, True, True, True]
+
+    first_chip = chips.nth(0)
+    first_chip.click()
+    page.wait_for_timeout(120)
+
+    assert chart_series_visibility(ride_heights) == [False, True, True, True]
+    assert first_chip.evaluate("(el) => el.classList.contains('series-hidden')") is True
+
+    first_chip.click()
+    page.wait_for_timeout(120)
+
+    assert chart_series_visibility(ride_heights) == [True, True, True, True]
+
+
 # Verifies that horizontal zoom works through drag-selection, zoom buttons, and reset,
 # and that all steps adjust the shared chart x-range in the expected direction.
 def test_zoom_controls_and_selection(page: Page, base_url: str) -> None:
@@ -252,6 +281,7 @@ def main() -> None:
                     ("load_and_default_ui", test_load_and_default_ui),
                     ("channel_add_hover_sync_and_track", test_channel_add_hover_sync_and_track),
                     ("pin_marker_sync", test_pinned_marker_sync),
+                    ("multi_trace_chip_toggle", test_multi_trace_chip_toggle),
                     ("zoom_controls_and_selection", test_zoom_controls_and_selection),
                 ]
 
