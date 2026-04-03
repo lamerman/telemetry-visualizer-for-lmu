@@ -48,7 +48,7 @@ select {
 .app-shell {
   display: grid;
   grid-template-columns: minmax(300px, var(--sidebar-width)) minmax(0, 1fr);
-  gap: 24px;
+  gap: 12px;
   min-height: 100vh;
   padding: 22px;
   position: relative;
@@ -68,7 +68,7 @@ select {
 .sidebar {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 9px;
   transition: opacity 180ms ease, transform 180ms ease;
 }
 
@@ -300,7 +300,7 @@ select {
   left: 22px;
   bottom: 22px;
   z-index: 9;
-  width: 248px;
+  width: min(var(--sidebar-width), calc(100vw - 44px));
   display: grid;
   gap: 10px;
   padding: 12px;
@@ -447,7 +447,7 @@ select {
 .workspace {
   display: flex;
   flex-direction: column;
-  padding: 20px;
+  padding: 14px 8px 10px;
   overflow: hidden;
 }
 
@@ -456,7 +456,7 @@ select {
   align-items: flex-end;
   justify-content: space-between;
   gap: 20px;
-  padding-bottom: 16px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -620,9 +620,9 @@ select {
 
 .chart-stack {
   display: grid;
-  gap: 16px;
+  gap: 8px;
   min-height: 320px;
-  padding-top: 20px;
+  padding-top: 10px;
   overflow: auto;
 }
 
@@ -724,7 +724,7 @@ select {
   min-width: 0;
   min-height: var(--chart-height);
   height: 100%;
-  padding: 2px 0 0 4px;
+  padding: 2px 0 0 1px;
   background: rgba(255, 255, 255, 0.02);
   overflow: hidden;
 }

@@ -110,7 +110,7 @@ export class TelemetryChartCard {
 
   measurePlotWidth() {
     const hostWidth = Math.floor(this.plotHost.getBoundingClientRect().width);
-    return Math.max(320, hostWidth - 4);
+    return Math.max(320, hostWidth - 2);
   }
 
   render(model, lapContext, zoomRange) {
@@ -146,7 +146,7 @@ export class TelemetryChartCard {
           ticks: { show: false, stroke: AXIS_COLOR },
         },
         {
-          size: 42,
+          size: 34,
           stroke: AXIS_COLOR,
           values: (u, splits) =>
             splits.map((value) => {
