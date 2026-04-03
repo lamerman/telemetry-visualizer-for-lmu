@@ -10,6 +10,7 @@ Static browser app for exploring an LMU telemetry DuckDB export one lap at a tim
 - keeps all charts horizontally aligned
 - synchronizes the vertical cursor across charts
 - shows the current value for each chart at the selected position
+- lets you open your own local telemetry `.duckdb` file
 
 ## Run locally
 
@@ -31,11 +32,10 @@ http://localhost:8000
 - This app has no backend.
 - DuckDB files stay in the browser; they are not uploaded anywhere.
 - The UI uses CDN-hosted browser modules for `@duckdb/duckdb-wasm` and `uPlot`, so internet access is currently required when loading the page.
-- A bundled sample file can be loaded from `./data/Paul Ricard Circuit_P_2026-04-02T19_40_19Z.duckdb`.
 
 ## End-to-end smoke test
 
-Playwright is installed into the local virtualenv in this workspace. The smoke test starts a temporary static server, opens Chromium headlessly, loads the bundled sample file, and checks that the default charts render.
+Playwright is installed into the local virtualenv in this workspace. The smoke test starts a temporary static server, opens Chromium headlessly, uploads the local sample DuckDB through the file picker, and checks that the default charts render.
 
 ```bash
 cd /Users/lamerman/work/lemansultimate

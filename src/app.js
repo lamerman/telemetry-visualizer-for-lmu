@@ -1,14 +1,12 @@
-import { TelemetryDatabase } from "./db.js?v=20260403v";
+import { TelemetryDatabase } from "./db.js?v=20260403w";
 import {
   buildChartModel,
   buildLapContext,
   buildLapSummaries,
   buildTrackMapModel,
   formatCursorDistance,
-} from "./normalize.js?v=20260403v";
-import { TelemetryChartCard } from "./charts.js?v=20260403v";
-
-const SAMPLE_URL = "./data/Paul%20Ricard%20Circuit_P_2026-04-02T19_40_19Z.duckdb";
+} from "./normalize.js?v=20260403w";
+import { TelemetryChartCard } from "./charts.js?v=20260403w";
 const DEFAULT_CHANNELS = ["Ground Speed", "Throttle Pos", "Brake Pos", "Steering Pos", "Gear"];
 const STORAGE_KEYS = {
   selectedChannels: "lmu.telemetry.selectedChannels",
@@ -40,7 +38,6 @@ const state = {
 const els = {
   appShell: document.querySelector("#app-shell"),
   fileInput: document.querySelector("#file-input"),
-  loadSampleButton: document.querySelector("#load-sample-button"),
   fileName: document.querySelector("#file-name"),
   statusLine: document.querySelector("#status-line"),
   metadata: document.querySelector("#session-metadata"),
@@ -716,18 +713,6 @@ async function handleLoadedTelemetry(sourceLabel) {
   }
 }
 
-async function loadSample() {
-  try {
-    setStatus("Loading bundled sample DuckDB file…", "loading");
-    await state.db.attachUrl(SAMPLE_URL);
-    await handleLoadedTelemetry("Bundled sample: Paul Ricard Circuit_P_2026-04-02T19_40_19Z.duckdb");
-    setStatus("Sample loaded. You can add or remove charts now.", "ready");
-  } catch (error) {
-    console.error(error);
-    setStatus(error.message, "error");
-  }
-}
-
 async function loadFile(file) {
   try {
     setStatus(`Loading ${file.name}…`, "loading");
@@ -747,8 +732,6 @@ els.fileInput.addEventListener("change", async (event) => {
   }
   await loadFile(file);
 });
-
-els.loadSampleButton.addEventListener("click", loadSample);
 
 els.lapSelect.addEventListener("change", async (event) => {
   const lapNumber = Number(event.target.value);

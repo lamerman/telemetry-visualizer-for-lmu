@@ -13,6 +13,7 @@ from playwright.sync_api import expect, sync_playwright
 
 
 ROOT = Path(__file__).resolve().parent.parent
+SAMPLE_FILE = ROOT / "data" / "Paul Ricard Circuit_P_2026-04-02T19_40_19Z.duckdb"
 
 
 class QuietStaticHandler(SimpleHTTPRequestHandler):
@@ -50,8 +51,8 @@ def main() -> None:
 
             expect(page.locator("#workspace-title")).to_have_text("No telemetry loaded")
 
-            page.get_by_role("button", name="Load Bundled Sample").click()
-            expect(page.locator("#status-line")).to_contain_text("Sample loaded", timeout=60000)
+            page.locator("#file-input").set_input_files(str(SAMPLE_FILE))
+            expect(page.locator("#status-line")).to_contain_text("Telemetry loaded", timeout=60000)
             expect(page.locator("#lap-select")).to_be_enabled()
             expect(page.locator(".chart-card")).to_have_count(5, timeout=60000)
             expect(page.locator("#workspace-title")).to_contain_text("Paul Ricard Circuit")
