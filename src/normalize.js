@@ -303,6 +303,34 @@ function buildStepRenderSeries(changes, lapLength) {
   return { x: xValues, y: yValues };
 }
 
+function collapseTransientGearNeutral(changes) {
+  if (changes.length < 3) {
+    return changes;
+  }
+
+  const collapsed = [changes[0]];
+  for (let index = 1; index < changes.length - 1; index += 1) {
+    const previous = collapsed[collapsed.length - 1];
+    const current = changes[index];
+    const next = changes[index + 1];
+
+    const isTransientNeutral =
+      current.y === 0 &&
+      previous.y > 0 &&
+      next.y > 0 &&
+      next.time - current.time <= 0.15;
+
+    if (isTransientNeutral) {
+      continue;
+    }
+
+    collapsed.push(current);
+  }
+
+  collapsed.push(changes[changes.length - 1]);
+  return collapsed;
+}
+
 export function buildChartModel(definition, rows, lapContext) {
   const formatValue = buildValueFormatter(definition.unit);
   const series = definition.subchannels.map((subchannel, index) => ({
@@ -357,8 +385,11 @@ export function buildChartModel(definition, rows, lapContext) {
         changes.unshift({ x: 0, y: changes[0].y, time: lapContext.startTs });
       }
 
-      seriesItem.rawPoints = changes;
-      const render = buildStepRenderSeries(changes, lapContext.lapDistance.length);
+      const normalizedChanges =
+        definition.name === "Gear" ? collapseTransientGearNeutral(changes) : changes;
+
+      seriesItem.rawPoints = normalizedChanges;
+      const render = buildStepRenderSeries(normalizedChanges, lapContext.lapDistance.length);
       seriesItem.renderX = render.x;
       seriesItem.renderY = render.y;
     }
