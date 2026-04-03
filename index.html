@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LMU Telemetry Visualizer</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.min.css" />
-    <link rel="stylesheet" href="./styles.css?v=20260403e" />
+    <link rel="stylesheet" href="./styles.css?v=20260403f" />
   </head>
   <body>
     <div id="app-shell" class="app-shell">
@@ -72,16 +72,6 @@
           <div id="lap-summary" class="lap-summary muted">Load a file to inspect laps.</div>
         </section>
 
-        <section class="panel track-panel">
-          <div class="panel-header">
-            <h2>Track</h2>
-            <span id="track-map-label" class="panel-note muted">No lap</span>
-          </div>
-          <div id="track-map" class="track-map empty">
-            <div class="track-map-empty">Load a lap to render its GPS trace.</div>
-          </div>
-        </section>
-
         <section class="panel">
           <div class="panel-header">
             <h2>Charts</h2>
@@ -129,8 +119,27 @@
           </div>
         </section>
       </main>
+
+      <section id="track-dock" class="track-dock hidden">
+        <div class="track-dock-header">
+          <div class="track-dock-header-info">
+            <h2>Track</h2>
+            <span id="track-map-label" class="panel-note muted">Lap</span>
+          </div>
+          <button
+            id="track-map-toggle-button"
+            class="track-dock-toggle"
+            type="button"
+            aria-label="Hide track map"
+            title="Hide track map"
+          >
+            <span id="track-map-toggle-icon" aria-hidden="true">&lt;&lt;</span>
+          </button>
+        </div>
+        <div id="track-map" class="track-map"></div>
+      </section>
     </div>
 
-    <script type="module" src="./src/app.js?v=20260403e"></script>
+    <script type="module" src="./src/app.js?v=20260403f"></script>
   </body>
 </html>

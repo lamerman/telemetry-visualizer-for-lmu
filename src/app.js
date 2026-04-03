@@ -1,18 +1,19 @@
-import { TelemetryDatabase } from "./db.js?v=20260403e";
+import { TelemetryDatabase } from "./db.js?v=20260403f";
 import {
   buildChartModel,
   buildLapContext,
   buildLapSummaries,
   buildTrackMapModel,
   formatCursorDistance,
-} from "./normalize.js?v=20260403e";
-import { TelemetryChartCard } from "./charts.js?v=20260403e";
+} from "./normalize.js?v=20260403f";
+import { TelemetryChartCard } from "./charts.js?v=20260403f";
 
 const SAMPLE_URL = "./data/Paul%20Ricard%20Circuit_P_2026-04-02T19_40_19Z.duckdb";
 const DEFAULT_CHANNELS = ["Ground Speed", "Throttle Pos", "Brake Pos", "Steering Pos", "Gear"];
 const STORAGE_KEYS = {
   selectedChannels: "lmu.telemetry.selectedChannels",
   sidebarCollapsed: "lmu.telemetry.sidebarCollapsed",
+  trackMapCollapsed: "lmu.telemetry.trackMapCollapsed",
 };
 
 const state = {
@@ -28,6 +29,7 @@ const state = {
   zoomRange: null,
   trackMap: null,
   trackMapMarker: null,
+  trackMapCollapsed: false,
   sidebarCollapsed: false,
   resizeFrame: 0,
 };
@@ -41,8 +43,11 @@ const els = {
   metadata: document.querySelector("#session-metadata"),
   lapSelect: document.querySelector("#lap-select"),
   lapSummary: document.querySelector("#lap-summary"),
+  trackDock: document.querySelector("#track-dock"),
   trackMap: document.querySelector("#track-map"),
   trackMapLabel: document.querySelector("#track-map-label"),
+  trackMapToggleButton: document.querySelector("#track-map-toggle-button"),
+  trackMapToggleIcon: document.querySelector("#track-map-toggle-icon"),
   channelSearch: document.querySelector("#channel-search"),
   channelResults: document.querySelector("#channel-results"),
   chartStack: document.querySelector("#chart-stack"),
@@ -94,6 +99,27 @@ function setSidebarCollapsed(collapsed) {
   state.sidebarCollapsed = collapsed;
   saveJson(STORAGE_KEYS.sidebarCollapsed, collapsed);
   applySidebarState();
+}
+
+function applyTrackMapState() {
+  const hasTrackMap = Boolean(state.trackMap);
+  els.trackDock.classList.toggle("hidden", !hasTrackMap);
+  els.trackDock.classList.toggle("collapsed", hasTrackMap && state.trackMapCollapsed);
+  els.trackMapToggleIcon.textContent = state.trackMapCollapsed ? ">>" : "<<";
+  els.trackMapToggleButton.setAttribute(
+    "aria-label",
+    state.trackMapCollapsed ? "Show track map" : "Hide track map",
+  );
+  els.trackMapToggleButton.setAttribute(
+    "title",
+    state.trackMapCollapsed ? "Show track map" : "Hide track map",
+  );
+}
+
+function setTrackMapCollapsed(collapsed) {
+  state.trackMapCollapsed = collapsed;
+  saveJson(STORAGE_KEYS.trackMapCollapsed, collapsed);
+  applyTrackMapState();
 }
 
 function getPreferredChannels() {
@@ -181,13 +207,12 @@ function renderTrackMap() {
   state.trackMapMarker = null;
 
   if (!state.trackMap) {
-    els.trackMap.className = "track-map empty";
-    els.trackMap.innerHTML = `<div class="track-map-empty">Load a lap to render its GPS trace.</div>`;
-    els.trackMapLabel.textContent = "No lap";
+    els.trackMap.innerHTML = "";
+    els.trackMapLabel.textContent = "Lap";
+    applyTrackMapState();
     return;
   }
 
-  els.trackMap.className = "track-map";
   els.trackMapLabel.textContent = state.selectedLap?.label ?? "Lap";
   els.trackMap.innerHTML = `
     <svg class="track-map-svg" viewBox="${state.trackMap.viewBox}" aria-label="Lap trajectory">
@@ -202,6 +227,7 @@ function renderTrackMap() {
     </svg>
   `;
   state.trackMapMarker = els.trackMap.querySelector(".track-map-marker");
+  applyTrackMapState();
   updateTrackMapMarker();
 }
 
@@ -612,6 +638,9 @@ els.zoomResetButton.addEventListener("click", resetZoom);
 els.sidebarToggleButton.addEventListener("click", () => {
   setSidebarCollapsed(!state.sidebarCollapsed);
 });
+els.trackMapToggleButton.addEventListener("click", () => {
+  setTrackMapCollapsed(!state.trackMapCollapsed);
+});
 
 window.addEventListener("resize", () => {
   scheduleChartResize();
@@ -626,7 +655,9 @@ if ("ResizeObserver" in window) {
 }
 
 state.sidebarCollapsed = loadJson(STORAGE_KEYS.sidebarCollapsed, false) === true;
+state.trackMapCollapsed = loadJson(STORAGE_KEYS.trackMapCollapsed, false) === true;
 applySidebarState();
+applyTrackMapState();
 renderMetadata();
 renderTrackMap();
 renderChannelMenu();
