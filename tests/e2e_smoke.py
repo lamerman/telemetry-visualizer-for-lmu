@@ -212,6 +212,22 @@ def test_pinned_marker_sync(page: Page, base_url: str) -> None:
     assert first["height"] > 0 and second["height"] > 0 and third["height"] > 0
 
 
+# Verifies that the main sidebar lap selector and the floating track-dock selector
+# stay in sync and both drive the selected lap for the charts/workspace.
+def test_dual_lap_selector_sync(page: Page, base_url: str) -> None:
+    load_sample(page, base_url)
+
+    page.locator("#lap-select").select_option("10")
+    page.wait_for_timeout(150)
+    expect(page.locator("#track-lap-select")).to_have_value("10")
+    expect(page.locator("#workspace-title")).to_contain_text("Lap 10")
+
+    page.locator("#track-lap-select").select_option("11")
+    page.wait_for_timeout(150)
+    expect(page.locator("#lap-select")).to_have_value("11")
+    expect(page.locator("#workspace-title")).to_contain_text("Lap 11")
+
+
 # Verifies that clicking a value chip in a multi-trace chart toggles only that trace off,
 # dims the chip, and leaves the rest of the chart visible.
 def test_multi_trace_chip_toggle(page: Page, base_url: str) -> None:
@@ -281,6 +297,7 @@ def main() -> None:
                     ("load_and_default_ui", test_load_and_default_ui),
                     ("channel_add_hover_sync_and_track", test_channel_add_hover_sync_and_track),
                     ("pin_marker_sync", test_pinned_marker_sync),
+                    ("dual_lap_selector_sync", test_dual_lap_selector_sync),
                     ("multi_trace_chip_toggle", test_multi_trace_chip_toggle),
                     ("zoom_controls_and_selection", test_zoom_controls_and_selection),
                 ]
