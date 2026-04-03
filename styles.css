@@ -149,6 +149,33 @@ select {
   font-size: 0.78rem;
 }
 
+.legal-panel .panel-note {
+  margin: 0 0 10px;
+}
+
+.legal-links {
+  display: grid;
+  gap: 8px;
+}
+
+.legal-links a {
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 8px;
+}
+
+.legal-links a:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.legal-links a:hover {
+  color: var(--accent);
+}
+
 .file-picker,
 .stacked-label {
   display: flex;

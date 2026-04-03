@@ -1,12 +1,12 @@
-import { TelemetryDatabase } from "./db.js?v=20260403w";
+import { TelemetryDatabase } from "./db.js?v=20260403x";
 import {
   buildChartModel,
   buildLapContext,
   buildLapSummaries,
   buildTrackMapModel,
   formatCursorDistance,
-} from "./normalize.js?v=20260403w";
-import { TelemetryChartCard } from "./charts.js?v=20260403w";
+} from "./normalize.js?v=20260403x";
+import { TelemetryChartCard } from "./charts.js?v=20260403x";
 const DEFAULT_CHANNELS = ["Ground Speed", "Throttle Pos", "Brake Pos", "Steering Pos", "Gear"];
 const STORAGE_KEYS = {
   selectedChannels: "lmu.telemetry.selectedChannels",
