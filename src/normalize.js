@@ -53,7 +53,7 @@ export function buildLapSummaries(lapRows, recording) {
       endTs,
       duration: endTs - row.ts,
       label: `Lap ${row.value}`,
-      description: `${formatDuration(endTs - row.ts)} (${(endTs - row.ts).toFixed(2)} s)`,
+      description: formatDuration(endTs - row.ts),
     });
   }
 
