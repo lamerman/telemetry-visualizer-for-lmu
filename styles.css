@@ -289,11 +289,6 @@ select {
   line-height: 1.35;
 }
 
-.lap-summary {
-  margin-top: 12px;
-  line-height: 1.5;
-}
-
 .track-dock {
   position: fixed;
   left: 22px;

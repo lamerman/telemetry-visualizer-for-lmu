@@ -1,12 +1,12 @@
-import { TelemetryDatabase } from "./db.js?v=20260403u";
+import { TelemetryDatabase } from "./db.js?v=20260403v";
 import {
   buildChartModel,
   buildLapContext,
   buildLapSummaries,
   buildTrackMapModel,
   formatCursorDistance,
-} from "./normalize.js?v=20260403u";
-import { TelemetryChartCard } from "./charts.js?v=20260403u";
+} from "./normalize.js?v=20260403v";
+import { TelemetryChartCard } from "./charts.js?v=20260403v";
 
 const SAMPLE_URL = "./data/Paul%20Ricard%20Circuit_P_2026-04-02T19_40_19Z.duckdb";
 const DEFAULT_CHANNELS = ["Ground Speed", "Throttle Pos", "Brake Pos", "Steering Pos", "Gear"];
@@ -45,7 +45,6 @@ const els = {
   statusLine: document.querySelector("#status-line"),
   metadata: document.querySelector("#session-metadata"),
   lapSelect: document.querySelector("#lap-select"),
-  lapSummary: document.querySelector("#lap-summary"),
   trackLapSelect: document.querySelector("#track-lap-select"),
   trackDock: document.querySelector("#track-dock"),
   trackMap: document.querySelector("#track-map"),
@@ -296,7 +295,6 @@ function renderLapOptions() {
   if (!state.lapOptions.length) {
     els.lapSelect.disabled = true;
     els.trackLapSelect.disabled = true;
-    els.lapSummary.textContent = "No laps available.";
     return;
   }
 
@@ -314,12 +312,6 @@ function renderLapOptions() {
     const dockOption = option.cloneNode(true);
     els.trackLapSelect.append(dockOption);
   }
-
-  els.lapSummary.innerHTML = `
-    <strong>${state.selectedLap.label}</strong><br />
-    ${state.selectedLap.description}<br />
-    ${(state.selectedLap.endTs - state.selectedLap.startTs).toFixed(2)} s within recording
-  `;
 }
 
 function renderChannelMenu() {
