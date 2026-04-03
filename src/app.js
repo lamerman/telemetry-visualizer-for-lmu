@@ -1,12 +1,12 @@
-import { TelemetryDatabase } from "./db.js?v=20260403x";
+import { TelemetryDatabase } from "./db.js?v=20260403y";
 import {
   buildChartModel,
   buildLapContext,
   buildLapSummaries,
   buildTrackMapModel,
   formatCursorDistance,
-} from "./normalize.js?v=20260403x";
-import { TelemetryChartCard } from "./charts.js?v=20260403x";
+} from "./normalize.js?v=20260403y";
+import { TelemetryChartCard } from "./charts.js?v=20260403y";
 const DEFAULT_CHANNELS = ["Ground Speed", "Throttle Pos", "Brake Pos", "Steering Pos", "Gear"];
 const STORAGE_KEYS = {
   selectedChannels: "lmu.telemetry.selectedChannels",
@@ -298,16 +298,23 @@ function renderLapOptions() {
   els.lapSelect.disabled = false;
   els.trackLapSelect.disabled = false;
   for (const lap of state.lapOptions) {
+    const label = `${lap.label} • ${lap.description}`;
+
     const option = document.createElement("option");
     option.value = String(lap.lapNumber);
-    option.textContent = `${lap.label} • ${lap.description}`;
-    if (state.selectedLap?.lapNumber === lap.lapNumber) {
-      option.selected = true;
-    }
+    option.textContent = label;
     els.lapSelect.append(option);
 
-    const dockOption = option.cloneNode(true);
+    const dockOption = document.createElement("option");
+    dockOption.value = String(lap.lapNumber);
+    dockOption.textContent = label;
     els.trackLapSelect.append(dockOption);
+  }
+
+  if (state.selectedLap) {
+    const selectedValue = String(state.selectedLap.lapNumber);
+    els.lapSelect.value = selectedValue;
+    els.trackLapSelect.value = selectedValue;
   }
 }
 
