@@ -1,12 +1,12 @@
-import { TelemetryDatabase } from "./db.js?v=20260403p";
+import { TelemetryDatabase } from "./db.js?v=20260403q";
 import {
   buildChartModel,
   buildLapContext,
   buildLapSummaries,
   buildTrackMapModel,
   formatCursorDistance,
-} from "./normalize.js?v=20260403p";
-import { TelemetryChartCard } from "./charts.js?v=20260403p";
+} from "./normalize.js?v=20260403q";
+import { TelemetryChartCard } from "./charts.js?v=20260403q";
 
 const SAMPLE_URL = "./data/Paul%20Ricard%20Circuit_P_2026-04-02T19_40_19Z.duckdb";
 const DEFAULT_CHANNELS = ["Ground Speed", "Throttle Pos", "Brake Pos", "Steering Pos", "Gear"];
@@ -70,6 +70,7 @@ const els = {
 
 const ZOOM_MIN_WIDTH = 150;
 const ZOOM_FACTOR = 2;
+const EDGE_EPSILON = 0.5;
 
 function saveJson(key, value) {
   localStorage.setItem(key, JSON.stringify(value));
@@ -501,12 +502,38 @@ function zoomRelative(factor) {
   const current = state.zoomRange ?? getFullZoomRange();
   const full = getFullZoomRange();
   const width = current.max - current.min;
-  const center = current.min + width / 2;
   const nextWidth = factor > 1 ? width / factor : width * Math.abs(factor);
-  const unclamped = {
-    min: center - nextWidth / 2,
-    max: center + nextWidth / 2,
-  };
+  const anchor = state.pinnedX != null ? Math.max(full.min, Math.min(state.pinnedX, full.max)) : null;
+  let unclamped;
+
+  if (anchor == null) {
+    const center = current.min + width / 2;
+    unclamped = {
+      min: center - nextWidth / 2,
+      max: center + nextWidth / 2,
+    };
+  } else {
+    const isLeftAnchored = current.min <= full.min + EDGE_EPSILON && anchor <= current.min + width / 2;
+    const isRightAnchored = current.max >= full.max - EDGE_EPSILON && anchor >= current.max - width / 2;
+
+    if (isLeftAnchored) {
+      unclamped = {
+        min: full.min,
+        max: full.min + nextWidth,
+      };
+    } else if (isRightAnchored) {
+      unclamped = {
+        min: full.max - nextWidth,
+        max: full.max,
+      };
+    } else {
+      unclamped = {
+        min: anchor - nextWidth / 2,
+        max: anchor + nextWidth / 2,
+      };
+    }
+  }
+
   const nextRange = clampZoomRange(unclamped);
 
   if (nextRange.max - nextRange.min >= full.max - full.min - 1) {
