@@ -1,12 +1,12 @@
-import { TelemetryDatabase } from "./db.js?v=20260403q";
+import { TelemetryDatabase } from "./db.js?v=20260403s";
 import {
   buildChartModel,
   buildLapContext,
   buildLapSummaries,
   buildTrackMapModel,
   formatCursorDistance,
-} from "./normalize.js?v=20260403q";
-import { TelemetryChartCard } from "./charts.js?v=20260403q";
+} from "./normalize.js?v=20260403s";
+import { TelemetryChartCard } from "./charts.js?v=20260403s";
 
 const SAMPLE_URL = "./data/Paul%20Ricard%20Circuit_P_2026-04-02T19_40_19Z.duckdb";
 const DEFAULT_CHANNELS = ["Ground Speed", "Throttle Pos", "Brake Pos", "Steering Pos", "Gear"];
@@ -386,6 +386,33 @@ function ensureChartHost() {
   }
 }
 
+function syncChartOrder() {
+  if (!state.chartCards.size) {
+    return;
+  }
+
+  for (const channelName of state.selectedChannels) {
+    const card = state.chartCards.get(channelName);
+    if (card) {
+      els.chartStack.append(card.root);
+    }
+  }
+}
+
+function updateChartMoveControls() {
+  for (const [index, channelName] of state.selectedChannels.entries()) {
+    const card = state.chartCards.get(channelName);
+    if (!card) {
+      continue;
+    }
+
+    card.setMoveState({
+      canMoveUp: index > 0,
+      canMoveDown: index < state.selectedChannels.length - 1,
+    });
+  }
+}
+
 function resizeCharts() {
   for (const card of state.chartCards.values()) {
     card.resize();
@@ -417,6 +444,8 @@ async function refreshChart(channelName) {
       definition,
       container: els.chartStack,
       onRemove: removeChart,
+      onMoveUp: moveChartUp,
+      onMoveDown: moveChartDown,
       onCursorChange: handleCursorChange,
       onZoomRangeChange: applyZoomRange,
       onResetZoom: resetZoom,
@@ -429,6 +458,8 @@ async function refreshChart(channelName) {
   card.render(model, state.lapContext, state.zoomRange ?? getFullZoomRange());
   card.setPinnedX(state.pinnedX);
   card.updateValuePanel(state.cursorX);
+  syncChartOrder();
+  updateChartMoveControls();
   updateZoomControls();
 }
 
@@ -444,6 +475,8 @@ async function renderCharts() {
     // eslint-disable-next-line no-await-in-loop
     await refreshChart(channelName);
   }
+  syncChartOrder();
+  updateChartMoveControls();
   updateAllValuePanels();
 }
 
@@ -574,6 +607,8 @@ function removeChart(channelName) {
     clearCharts();
   }
 
+  syncChartOrder();
+  updateChartMoveControls();
   renderChannelMenu();
   updateZoomControls();
 }
@@ -586,7 +621,35 @@ async function addChart(channelName) {
   state.selectedChannels.push(channelName);
   persistSelectedChannels();
   await refreshChart(channelName);
+  syncChartOrder();
+  updateChartMoveControls();
   renderChannelMenu();
+}
+
+function moveChart(channelName, direction) {
+  const index = state.selectedChannels.indexOf(channelName);
+  if (index < 0) {
+    return;
+  }
+
+  const nextIndex = index + direction;
+  if (nextIndex < 0 || nextIndex >= state.selectedChannels.length) {
+    return;
+  }
+
+  const [moved] = state.selectedChannels.splice(index, 1);
+  state.selectedChannels.splice(nextIndex, 0, moved);
+  persistSelectedChannels();
+  syncChartOrder();
+  updateChartMoveControls();
+}
+
+function moveChartUp(channelName) {
+  moveChart(channelName, -1);
+}
+
+function moveChartDown(channelName) {
+  moveChart(channelName, 1);
 }
 
 async function resetDefaultCharts() {

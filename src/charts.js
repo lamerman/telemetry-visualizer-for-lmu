@@ -24,6 +24,8 @@ export class TelemetryChartCard {
     definition,
     container,
     onRemove,
+    onMoveUp,
+    onMoveDown,
     onCursorChange,
     onZoomRangeChange,
     onResetZoom,
@@ -32,6 +34,8 @@ export class TelemetryChartCard {
     this.definition = definition;
     this.container = container;
     this.onRemove = onRemove;
+    this.onMoveUp = onMoveUp;
+    this.onMoveDown = onMoveDown;
     this.onCursorChange = onCursorChange;
     this.onZoomRangeChange = onZoomRangeChange;
     this.onResetZoom = onResetZoom;
@@ -88,13 +92,33 @@ export class TelemetryChartCard {
     }
     titleBlock.append(title, meta);
 
+    const controls = document.createElement("div");
+    controls.className = "chart-card-controls";
+
+    this.moveUpButton = document.createElement("button");
+    this.moveUpButton.className = "chart-order-button";
+    this.moveUpButton.type = "button";
+    this.moveUpButton.textContent = "↑";
+    this.moveUpButton.setAttribute("aria-label", `Move ${this.definition.name} up`);
+    this.moveUpButton.setAttribute("title", "Move up");
+    this.moveUpButton.addEventListener("click", () => this.onMoveUp(this.definition.name));
+
+    this.moveDownButton = document.createElement("button");
+    this.moveDownButton.className = "chart-order-button";
+    this.moveDownButton.type = "button";
+    this.moveDownButton.textContent = "↓";
+    this.moveDownButton.setAttribute("aria-label", `Move ${this.definition.name} down`);
+    this.moveDownButton.setAttribute("title", "Move down");
+    this.moveDownButton.addEventListener("click", () => this.onMoveDown(this.definition.name));
+
     const removeButton = document.createElement("button");
     removeButton.className = "remove-button";
     removeButton.type = "button";
     removeButton.textContent = "×";
     removeButton.addEventListener("click", () => this.onRemove(this.definition.name));
 
-    header.append(titleBlock, removeButton);
+    controls.append(this.moveUpButton, this.moveDownButton, removeButton);
+    header.append(titleBlock, controls);
 
     const body = document.createElement("div");
     body.className = "chart-card-body";
@@ -140,6 +164,11 @@ export class TelemetryChartCard {
   setPinnedX(pinnedX) {
     this.pinnedX = Number.isFinite(pinnedX) ? pinnedX : null;
     this.updatePinnedMarker();
+  }
+
+  setMoveState({ canMoveUp, canMoveDown }) {
+    this.moveUpButton.disabled = !canMoveUp;
+    this.moveDownButton.disabled = !canMoveDown;
   }
 
   measurePlotWidth() {
