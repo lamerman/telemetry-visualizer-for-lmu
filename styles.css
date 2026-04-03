@@ -27,10 +27,9 @@ body {
   min-height: 100%;
   color-scheme: dark;
   background:
-    radial-gradient(circle at top left, rgba(239, 91, 36, 0.2), transparent 28%),
-    radial-gradient(circle at top right, rgba(235, 132, 24, 0.12), transparent 26%),
-    radial-gradient(circle at 50% -10%, rgba(53, 184, 200, 0.08), transparent 34%),
-    linear-gradient(180deg, #0a0c0f 0%, #090b0d 100%);
+    radial-gradient(ellipse at 0% 18%, rgba(62, 116, 201, 0.28), transparent 20%),
+    radial-gradient(ellipse at 10% 16%, rgba(109, 166, 255, 0.14), transparent 13%),
+    linear-gradient(90deg, #17345d 0%, #0c1830 24%, #090b0d 52%, #090b0d 100%);
   color: var(--text);
   font-family: var(--font-body);
 }
@@ -92,8 +91,8 @@ select {
 .brand {
   padding: 24px;
   background:
-    linear-gradient(145deg, rgba(239, 91, 36, 0.18), transparent 54%),
-    radial-gradient(circle at top right, rgba(255, 178, 73, 0.12), transparent 32%),
+    linear-gradient(145deg, rgba(62, 116, 201, 0.2), transparent 54%),
+    radial-gradient(circle at top right, rgba(109, 166, 255, 0.12), transparent 32%),
     var(--panel-strong);
 }
 
@@ -360,7 +359,8 @@ select {
 }
 
 .track-dock.collapsed .track-dock-header-info,
-.track-dock.collapsed .track-map {
+.track-dock.collapsed .track-map,
+.track-dock.collapsed .track-dock-lap-select {
   display: none;
 }
 
@@ -374,6 +374,15 @@ select {
     radial-gradient(circle at top, rgba(239, 91, 36, 0.08), transparent 48%),
     rgba(255, 255, 255, 0.03);
   overflow: hidden;
+}
+
+.track-dock-lap-select {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  padding: 10px 12px;
 }
 
 .track-map-svg {

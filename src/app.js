@@ -45,6 +45,7 @@ const els = {
   metadata: document.querySelector("#session-metadata"),
   lapSelect: document.querySelector("#lap-select"),
   lapSummary: document.querySelector("#lap-summary"),
+  trackLapSelect: document.querySelector("#track-lap-select"),
   trackDock: document.querySelector("#track-dock"),
   trackMap: document.querySelector("#track-map"),
   trackMapLabel: document.querySelector("#track-map-label"),
@@ -288,14 +289,17 @@ function renderMetadata() {
 
 function renderLapOptions() {
   els.lapSelect.innerHTML = "";
+  els.trackLapSelect.innerHTML = "";
 
   if (!state.lapOptions.length) {
     els.lapSelect.disabled = true;
+    els.trackLapSelect.disabled = true;
     els.lapSummary.textContent = "No laps available.";
     return;
   }
 
   els.lapSelect.disabled = false;
+  els.trackLapSelect.disabled = false;
   for (const lap of state.lapOptions) {
     const option = document.createElement("option");
     option.value = String(lap.lapNumber);
@@ -304,6 +308,9 @@ function renderLapOptions() {
       option.selected = true;
     }
     els.lapSelect.append(option);
+
+    const dockOption = option.cloneNode(true);
+    els.trackLapSelect.append(dockOption);
   }
 
   els.lapSummary.innerHTML = `
@@ -583,6 +590,7 @@ async function handleLoadedTelemetry(sourceLabel) {
   renderMetadata();
   els.channelSearch.disabled = false;
   els.lapSelect.disabled = false;
+  els.trackLapSelect.disabled = false;
   els.fileName.textContent = sourceLabel;
   renderChannelMenu();
 
@@ -637,6 +645,10 @@ els.fileInput.addEventListener("change", async (event) => {
 els.loadSampleButton.addEventListener("click", loadSample);
 
 els.lapSelect.addEventListener("change", async (event) => {
+  const lapNumber = Number(event.target.value);
+  await selectLap(lapNumber);
+});
+els.trackLapSelect.addEventListener("change", async (event) => {
   const lapNumber = Number(event.target.value);
   await selectLap(lapNumber);
 });
