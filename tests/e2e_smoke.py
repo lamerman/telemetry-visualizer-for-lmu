@@ -54,7 +54,7 @@ def main() -> None:
             page.locator("#file-input").set_input_files(str(SAMPLE_FILE))
             expect(page.locator("#status-line")).to_contain_text("Telemetry loaded", timeout=60000)
             expect(page.locator("#lap-select")).to_be_enabled()
-            expect(page.locator(".chart-card")).to_have_count(5, timeout=60000)
+            expect(page.locator(".chart-card")).to_have_count(6, timeout=60000)
             expect(page.locator("#workspace-title")).to_contain_text("Paul Ricard Circuit")
             assert page.locator("#channel-results .channel-button").count() >= 90
 
