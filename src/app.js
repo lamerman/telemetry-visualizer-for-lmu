@@ -1,12 +1,12 @@
-import { TelemetryDatabase } from "./db.js?v=20260403f";
+import { TelemetryDatabase } from "./db.js?v=20260403g";
 import {
   buildChartModel,
   buildLapContext,
   buildLapSummaries,
   buildTrackMapModel,
   formatCursorDistance,
-} from "./normalize.js?v=20260403f";
-import { TelemetryChartCard } from "./charts.js?v=20260403f";
+} from "./normalize.js?v=20260403g";
+import { TelemetryChartCard } from "./charts.js?v=20260403g";
 
 const SAMPLE_URL = "./data/Paul%20Ricard%20Circuit_P_2026-04-02T19_40_19Z.duckdb";
 const DEFAULT_CHANNELS = ["Ground Speed", "Throttle Pos", "Brake Pos", "Steering Pos", "Gear"];
@@ -14,6 +14,7 @@ const STORAGE_KEYS = {
   selectedChannels: "lmu.telemetry.selectedChannels",
   sidebarCollapsed: "lmu.telemetry.sidebarCollapsed",
   trackMapCollapsed: "lmu.telemetry.trackMapCollapsed",
+  zoomDockCollapsed: "lmu.telemetry.zoomDockCollapsed",
 };
 
 const state = {
@@ -30,6 +31,7 @@ const state = {
   trackMap: null,
   trackMapMarker: null,
   trackMapCollapsed: false,
+  zoomDockCollapsed: false,
   sidebarCollapsed: false,
   resizeFrame: 0,
 };
@@ -53,6 +55,9 @@ const els = {
   chartStack: document.querySelector("#chart-stack"),
   workspaceTitle: document.querySelector("#workspace-title"),
   cursorReadout: document.querySelector("#cursor-readout"),
+  zoomDock: document.querySelector("#zoom-dock"),
+  zoomDockToggleButton: document.querySelector("#zoom-dock-toggle-button"),
+  zoomDockToggleIcon: document.querySelector("#zoom-dock-toggle-icon"),
   zoomInButton: document.querySelector("#zoom-in-button"),
   zoomOutButton: document.querySelector("#zoom-out-button"),
   zoomResetButton: document.querySelector("#zoom-reset-button"),
@@ -62,7 +67,7 @@ const els = {
 };
 
 const ZOOM_MIN_WIDTH = 150;
-const ZOOM_FACTOR = 1.8;
+const ZOOM_FACTOR = 2;
 
 function saveJson(key, value) {
   localStorage.setItem(key, JSON.stringify(value));
@@ -120,6 +125,21 @@ function setTrackMapCollapsed(collapsed) {
   state.trackMapCollapsed = collapsed;
   saveJson(STORAGE_KEYS.trackMapCollapsed, collapsed);
   applyTrackMapState();
+}
+
+function applyZoomDockState() {
+  const hasCharts = state.chartCards.size > 0;
+  els.zoomDock.classList.toggle("hidden", !hasCharts);
+  els.zoomDock.classList.toggle("collapsed", hasCharts && state.zoomDockCollapsed);
+  els.zoomDockToggleIcon.textContent = state.zoomDockCollapsed ? "<<" : ">>";
+  els.zoomDockToggleButton.setAttribute(
+    "aria-label",
+    state.zoomDockCollapsed ? "Show zoom controls" : "Hide zoom controls",
+  );
+  els.zoomDockToggleButton.setAttribute(
+    "title",
+    state.zoomDockCollapsed ? "Show zoom controls" : "Hide zoom controls",
+  );
 }
 
 function getPreferredChannels() {
@@ -197,6 +217,7 @@ function updateZoomControls() {
   els.zoomInButton.disabled = !canZoomIn;
   els.zoomOutButton.disabled = !isZoomed;
   els.zoomResetButton.disabled = !isZoomed;
+  applyZoomDockState();
 }
 
 function setCursorReadout() {
@@ -452,8 +473,8 @@ function zoomRelative(factor) {
   const current = state.zoomRange ?? getFullZoomRange();
   const full = getFullZoomRange();
   const width = current.max - current.min;
-  const center = Math.max(current.min, Math.min(state.cursorX || (current.min + width / 2), current.max));
-  const nextWidth = factor > 1 ? width / factor : width * (1 / Math.max(factor, 0.0001));
+  const center = current.min + width / 2;
+  const nextWidth = factor > 1 ? width / factor : width * Math.abs(factor);
   const unclamped = {
     min: center - nextWidth / 2,
     max: center + nextWidth / 2,
@@ -632,7 +653,7 @@ els.zoomInButton.addEventListener("click", () => {
   zoomRelative(ZOOM_FACTOR);
 });
 els.zoomOutButton.addEventListener("click", () => {
-  zoomRelative(1 / ZOOM_FACTOR);
+  zoomRelative(-ZOOM_FACTOR);
 });
 els.zoomResetButton.addEventListener("click", resetZoom);
 els.sidebarToggleButton.addEventListener("click", () => {
@@ -640,6 +661,11 @@ els.sidebarToggleButton.addEventListener("click", () => {
 });
 els.trackMapToggleButton.addEventListener("click", () => {
   setTrackMapCollapsed(!state.trackMapCollapsed);
+});
+els.zoomDockToggleButton.addEventListener("click", () => {
+  state.zoomDockCollapsed = !state.zoomDockCollapsed;
+  saveJson(STORAGE_KEYS.zoomDockCollapsed, state.zoomDockCollapsed);
+  applyZoomDockState();
 });
 
 window.addEventListener("resize", () => {
@@ -656,8 +682,10 @@ if ("ResizeObserver" in window) {
 
 state.sidebarCollapsed = loadJson(STORAGE_KEYS.sidebarCollapsed, false) === true;
 state.trackMapCollapsed = loadJson(STORAGE_KEYS.trackMapCollapsed, false) === true;
+state.zoomDockCollapsed = loadJson(STORAGE_KEYS.zoomDockCollapsed, false) === true;
 applySidebarState();
 applyTrackMapState();
+applyZoomDockState();
 renderMetadata();
 renderTrackMap();
 renderChannelMenu();

@@ -480,6 +480,90 @@ select {
   margin-right: 8px;
 }
 
+.zoom-dock {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 9;
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: rgba(12, 14, 17, 0.94);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(16px);
+}
+
+.zoom-dock.hidden {
+  display: none;
+}
+
+.zoom-dock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.zoom-dock-title {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.zoom-dock-toggle {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.zoom-dock-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zoom-chip {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0;
+  font-size: 1.25rem;
+}
+
+.zoom-reset-chip {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 0.92rem;
+}
+
+.zoom-dock.collapsed {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  place-items: center;
+}
+
+.zoom-dock.collapsed .zoom-dock-title,
+.zoom-dock.collapsed .zoom-dock-controls {
+  display: none;
+}
+
+.zoom-dock.collapsed .zoom-dock-header {
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+}
+
 .workspace-meta-label {
   color: var(--muted);
 }
@@ -753,6 +837,11 @@ select {
     bottom: 18px;
     width: 216px;
   }
+
+  .zoom-dock {
+    right: 18px;
+    bottom: 18px;
+  }
 }
 
 @media (max-width: 760px) {
@@ -784,5 +873,10 @@ select {
     left: 14px;
     bottom: 14px;
     width: 172px;
+  }
+
+  .zoom-dock {
+    right: 14px;
+    bottom: 14px;
   }
 }
