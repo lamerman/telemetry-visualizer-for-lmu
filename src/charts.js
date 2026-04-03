@@ -85,12 +85,6 @@ export class TelemetryChartCard {
     unit.className = "chart-unit";
     unit.textContent = this.definition.unit || "no unit";
     meta.append(unit);
-    if (this.definition.isMultiValue) {
-      const detail = document.createElement("span");
-      detail.className = "chart-meta-detail";
-      detail.textContent = "four corners";
-      meta.append(detail);
-    }
     titleBlock.append(title, meta);
 
     const controls = document.createElement("div");
