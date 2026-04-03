@@ -1,12 +1,12 @@
-import { TelemetryDatabase } from "./db.js?v=20260403g";
+import { TelemetryDatabase } from "./db.js?v=20260403p";
 import {
   buildChartModel,
   buildLapContext,
   buildLapSummaries,
   buildTrackMapModel,
   formatCursorDistance,
-} from "./normalize.js?v=20260403g";
-import { TelemetryChartCard } from "./charts.js?v=20260403g";
+} from "./normalize.js?v=20260403p";
+import { TelemetryChartCard } from "./charts.js?v=20260403p";
 
 const SAMPLE_URL = "./data/Paul%20Ricard%20Circuit_P_2026-04-02T19_40_19Z.duckdb";
 const DEFAULT_CHANNELS = ["Ground Speed", "Throttle Pos", "Brake Pos", "Steering Pos", "Gear"];
@@ -27,6 +27,7 @@ const state = {
   selectedChannels: [],
   chartCards: new Map(),
   cursorX: 0,
+  pinnedX: null,
   zoomRange: null,
   trackMap: null,
   trackMapMarker: null,
@@ -388,6 +389,7 @@ function resizeCharts() {
   for (const card of state.chartCards.values()) {
     card.resize();
     card.setZoomRange(state.zoomRange ?? getFullZoomRange());
+    card.setPinnedX(state.pinnedX);
   }
 }
 
@@ -417,12 +419,14 @@ async function refreshChart(channelName) {
       onCursorChange: handleCursorChange,
       onZoomRangeChange: applyZoomRange,
       onResetZoom: resetZoom,
+      onPinnedChange: handlePinnedChange,
     });
     state.chartCards.set(channelName, card);
   }
 
   card.resize();
   card.render(model, state.lapContext, state.zoomRange ?? getFullZoomRange());
+  card.setPinnedX(state.pinnedX);
   card.updateValuePanel(state.cursorX);
   updateZoomControls();
 }
@@ -451,9 +455,25 @@ function updateAllValuePanels() {
   updateZoomControls();
 }
 
+function updatePinnedMarkers() {
+  for (const card of state.chartCards.values()) {
+    card.setPinnedX(state.pinnedX);
+  }
+}
+
 function handleCursorChange(xValue) {
   state.cursorX = Math.max(0, Math.min(xValue, state.lapContext?.lapDistance.length ?? xValue));
   updateAllValuePanels();
+}
+
+function handlePinnedChange(xValue) {
+  const lapLength = state.lapContext?.lapDistance.length;
+  if (lapLength == null) {
+    return;
+  }
+
+  state.pinnedX = Math.max(0, Math.min(xValue, lapLength));
+  updatePinnedMarkers();
 }
 
 function applyZoomRange(range) {
@@ -469,6 +489,7 @@ function applyZoomRange(range) {
     card.setZoomRange(nextRange);
   }
 
+  updatePinnedMarkers();
   updateAllValuePanels();
 }
 
@@ -497,6 +518,7 @@ function zoomRelative(factor) {
   for (const card of state.chartCards.values()) {
     card.setZoomRange(state.zoomRange);
   }
+  updatePinnedMarkers();
   updateAllValuePanels();
 }
 
@@ -508,6 +530,7 @@ function resetZoom() {
   for (const card of state.chartCards.values()) {
     card.setZoomRange(state.zoomRange);
   }
+  updatePinnedMarkers();
   updateAllValuePanels();
 }
 
@@ -567,6 +590,7 @@ async function selectLap(lapNumber) {
   state.lapContext = buildLapContext(state.overview, lap, lapDistRows);
   state.trackMap = buildTrackMapModel(state.overview, latitudeRows, longitudeRows, state.lapContext);
   state.cursorX = 0;
+  state.pinnedX = null;
   state.zoomRange = getFullZoomRange();
 
   renderLapOptions();

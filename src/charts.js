@@ -20,21 +20,44 @@ function createSeriesOptions(model) {
 }
 
 export class TelemetryChartCard {
-  constructor({ definition, container, onRemove, onCursorChange, onZoomRangeChange, onResetZoom }) {
+  constructor({
+    definition,
+    container,
+    onRemove,
+    onCursorChange,
+    onZoomRangeChange,
+    onResetZoom,
+    onPinnedChange,
+  }) {
     this.definition = definition;
     this.container = container;
     this.onRemove = onRemove;
     this.onCursorChange = onCursorChange;
     this.onZoomRangeChange = onZoomRangeChange;
     this.onResetZoom = onResetZoom;
+    this.onPinnedChange = onPinnedChange;
     this.plot = null;
     this.model = null;
     this.width = 0;
+    this.pinnedX = null;
     this.isClearingSelection = false;
     this.handleDoubleClick = (event) => {
       event.preventDefault();
       event.stopPropagation();
       this.onResetZoom();
+    };
+    this.handleClick = (event) => {
+      if (!this.plot || event.detail !== 1) {
+        return;
+      }
+
+      const plotLeft = event.offsetX;
+      if (plotLeft < 0 || plotLeft > this.plot.over.clientWidth) {
+        return;
+      }
+
+      const xValue = this.plot.posToVal(plotLeft, "x");
+      this.onPinnedChange(xValue);
     };
 
     this.buildDom();
@@ -78,6 +101,9 @@ export class TelemetryChartCard {
 
     this.plotHost = document.createElement("div");
     this.plotHost.className = "chart-frame";
+    this.pinnedLine = document.createElement("div");
+    this.pinnedLine.className = "pinned-marker";
+    this.plotHost.append(this.pinnedLine);
 
     this.valuePanel = document.createElement("div");
     this.valuePanel.className = "chart-values";
@@ -89,6 +115,7 @@ export class TelemetryChartCard {
 
   destroy() {
     this.plotHost.querySelector(".u-over")?.removeEventListener("dblclick", this.handleDoubleClick);
+    this.plotHost.querySelector(".u-over")?.removeEventListener("click", this.handleClick);
     this.plot?.destroy();
     this.root.__plot = null;
     this.root.remove();
@@ -98,6 +125,7 @@ export class TelemetryChartCard {
     this.width = width ?? this.measurePlotWidth();
     if (this.plot) {
       this.plot.setSize({ width: this.width, height: PLOT_HEIGHT });
+      this.updatePinnedMarker();
     }
   }
 
@@ -106,6 +134,12 @@ export class TelemetryChartCard {
       return;
     }
     this.plot.setScale("x", range);
+    this.updatePinnedMarker();
+  }
+
+  setPinnedX(pinnedX) {
+    this.pinnedX = Number.isFinite(pinnedX) ? pinnedX : null;
+    this.updatePinnedMarker();
   }
 
   measurePlotWidth() {
@@ -121,6 +155,7 @@ export class TelemetryChartCard {
     }
 
     this.plotHost.textContent = "";
+    this.plotHost.append(this.pinnedLine);
     this.width = this.measurePlotWidth();
     const options = {
       width: this.width,
@@ -183,6 +218,11 @@ export class TelemetryChartCard {
         key: SYNC_KEY,
       },
       hooks: {
+        draw: [
+          () => {
+            this.updatePinnedMarker();
+          },
+        ],
         setSelect: [
           (u) => {
             if (this.isClearingSelection || u.select.width < 16) {
@@ -211,7 +251,9 @@ export class TelemetryChartCard {
     this.plot = new uPlot(options, model.renderData, this.plotHost);
     this.root.__plot = this.plot;
     this.plotHost.querySelector(".u-over")?.addEventListener("dblclick", this.handleDoubleClick);
+    this.plotHost.querySelector(".u-over")?.addEventListener("click", this.handleClick);
     this.setZoomRange(zoomRange);
+    this.updatePinnedMarker();
     this.updateValuePanel(0);
   }
 
@@ -224,6 +266,29 @@ export class TelemetryChartCard {
     queueMicrotask(() => {
       this.isClearingSelection = false;
     });
+  }
+
+  updatePinnedMarker() {
+    if (!this.plot || this.pinnedX == null) {
+      this.pinnedLine.classList.remove("visible");
+      return;
+    }
+
+    const { min, max } = this.plot.scales.x;
+    if (min == null || max == null || this.pinnedX < min || this.pinnedX > max) {
+      this.pinnedLine.classList.remove("visible");
+      return;
+    }
+
+    const plotOffsetLeft = this.plot.over.offsetLeft;
+    const plotOffsetTop = this.plot.over.offsetTop;
+    const plotHeight = this.plot.over.clientHeight;
+    const relativeLeft = this.plot.valToPos(this.pinnedX, "x");
+
+    this.pinnedLine.style.left = `${plotOffsetLeft + relativeLeft}px`;
+    this.pinnedLine.style.top = `${plotOffsetTop}px`;
+    this.pinnedLine.style.height = `${plotHeight}px`;
+    this.pinnedLine.classList.add("visible");
   }
 
   updateValuePanel(cursorX) {

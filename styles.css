@@ -730,12 +730,26 @@ select {
 }
 
 .chart-frame {
+  position: relative;
   min-width: 0;
   min-height: var(--chart-height);
   height: 100%;
   padding: 2px 0 0 1px;
   background: rgba(255, 255, 255, 0.02);
   overflow: hidden;
+}
+
+.pinned-marker {
+  position: absolute;
+  width: 0;
+  border-left: 1px dashed rgba(128, 198, 255, 0.78);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.pinned-marker.visible {
+  opacity: 1;
 }
 
 .chart-values {
