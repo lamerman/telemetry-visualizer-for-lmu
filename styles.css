@@ -750,14 +750,10 @@ select {
 
 .chart-card-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 168px;
+  grid-template-columns: minmax(0, 1fr) clamp(178px, 16vw, 196px);
   gap: 0;
   min-height: var(--chart-height);
   align-items: stretch;
-}
-
-.chart-card.multi-value .chart-card-body {
-  grid-template-columns: minmax(0, 1fr) 198px;
 }
 
 .chart-frame {
