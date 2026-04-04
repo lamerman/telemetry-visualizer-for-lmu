@@ -2,8 +2,5 @@
 .venv/
 __pycache__/
 *.pyc
-data/*.duckdb
-data/*.db
-
 tmp-e2e-smoke.png
 tmp-usability/

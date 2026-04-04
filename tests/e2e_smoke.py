@@ -14,7 +14,7 @@ from playwright.sync_api import Browser, Locator, Page, expect, sync_playwright
 
 
 ROOT = Path(__file__).resolve().parent.parent
-SAMPLE_FILE = ROOT / "data" / "Paul Ricard Circuit_P_2026-04-02T19_40_19Z.duckdb"
+SAMPLE_FILE = ROOT / "data" / "Paul Ricard Circuit_P_2026-04-03T20_06_03Z.duckdb"
 
 
 class QuietStaticHandler(SimpleHTTPRequestHandler):
@@ -217,15 +217,21 @@ def test_pinned_marker_sync(page: Page, base_url: str) -> None:
 def test_dual_lap_selector_sync(page: Page, base_url: str) -> None:
     load_sample(page, base_url)
 
-    page.locator("#lap-select").select_option("10")
-    page.wait_for_timeout(150)
-    expect(page.locator("#track-lap-select")).to_have_value("10")
-    expect(page.locator("#workspace-title")).to_contain_text("Lap 10")
+    current_value = page.locator("#lap-select").input_value()
+    option_values = page.locator("#lap-select option").evaluate_all(
+        "(options) => options.map((option) => option.value)",
+    )
+    target_value = next(value for value in option_values if value != current_value)
 
-    page.locator("#track-lap-select").select_option("11")
+    page.locator("#lap-select").select_option(target_value)
     page.wait_for_timeout(150)
-    expect(page.locator("#lap-select")).to_have_value("11")
-    expect(page.locator("#workspace-title")).to_contain_text("Lap 11")
+    expect(page.locator("#track-lap-select")).to_have_value(target_value)
+    expect(page.locator("#workspace-title")).to_contain_text(f"Lap {target_value}")
+
+    page.locator("#track-lap-select").select_option(current_value)
+    page.wait_for_timeout(150)
+    expect(page.locator("#lap-select")).to_have_value(current_value)
+    expect(page.locator("#workspace-title")).to_contain_text(f"Lap {current_value}")
 
 
 # Verifies that clicking a value chip in a multi-trace chart toggles only that trace off,
