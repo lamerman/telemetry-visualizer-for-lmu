@@ -72,9 +72,6 @@ export class TelemetryChartCard {
     this.root = document.createElement("article");
     this.root.className = `chart-card ${this.definition.isMultiValue ? "multi-value" : "single-value"}`;
 
-    const header = document.createElement("header");
-    header.className = "chart-card-header";
-
     const titleBlock = document.createElement("div");
     titleBlock.className = "chart-title-block";
     const title = document.createElement("h3");
@@ -113,7 +110,6 @@ export class TelemetryChartCard {
     removeButton.addEventListener("click", () => this.onRemove(this.definition.name));
 
     controls.append(this.moveUpButton, this.moveDownButton, removeButton);
-    header.append(titleBlock, controls);
 
     const body = document.createElement("div");
     body.className = "chart-card-body";
@@ -124,11 +120,15 @@ export class TelemetryChartCard {
     this.pinnedLine.className = "pinned-marker";
     this.plotHost.append(this.pinnedLine);
 
+    this.sidePanel = document.createElement("div");
+    this.sidePanel.className = "chart-side-panel";
+
     this.valuePanel = document.createElement("div");
     this.valuePanel.className = "chart-values";
 
-    body.append(this.plotHost, this.valuePanel);
-    this.root.append(header, body);
+    this.sidePanel.append(controls, titleBlock, this.valuePanel);
+    body.append(this.plotHost, this.sidePanel);
+    this.root.append(body);
     this.container.append(this.root);
   }
 

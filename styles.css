@@ -683,34 +683,20 @@ select {
   overflow: hidden;
 }
 
-.chart-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 12px;
-  background:
-    linear-gradient(90deg, rgba(239, 91, 36, 0.08), transparent 28%),
-    rgba(255, 255, 255, 0.03);
-  border-bottom: 1px solid var(--border);
-}
-
 .chart-title-block {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
+  display: grid;
+  gap: 2px;
   min-width: 0;
 }
 
 .chart-title-block h3 {
   margin: 0;
   font-size: 0.96rem;
-  white-space: nowrap;
 }
 
 .chart-title-meta {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   min-width: 0;
 }
@@ -720,7 +706,6 @@ select {
   margin: 0;
   color: var(--muted);
   font-size: 0.8rem;
-  white-space: nowrap;
 }
 
 .chart-meta-detail::before {
@@ -732,6 +717,7 @@ select {
 .chart-card-controls {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
 }
 
@@ -788,6 +774,17 @@ select {
   overflow: hidden;
 }
 
+.chart-side-panel {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px;
+  border-left: 1px solid var(--border);
+  background:
+    linear-gradient(180deg, rgba(239, 91, 36, 0.06), transparent 18%),
+    rgba(255, 255, 255, 0.025);
+}
+
 .pinned-marker {
   position: absolute;
   width: 0;
@@ -806,9 +803,7 @@ select {
   flex-direction: column;
   justify-content: center;
   gap: 6px;
-  padding: 10px;
-  border-left: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.025);
+  min-height: 0;
 }
 
 .value-chip {
