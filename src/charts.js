@@ -1,4 +1,4 @@
-import uPlot from "https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.esm.js";
+import uPlot from "../vendor/uplot/uPlot.esm.js";
 
 const SYNC_KEY = "lmu-telemetry-sync";
 const PLOT_HEIGHT = 280;

@@ -1,7 +1,17 @@
-import * as duckdb from "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.31.0/+esm";
+import * as duckdb from "../vendor/duckdb/duckdb-browser.mjs";
 
 const DB_ALIAS = "telemetry";
 const VIRTUAL_FILE_NAME = "telemetry.duckdb";
+const LOCAL_BUNDLES = {
+  mvp: {
+    mainModule: new URL("../vendor/duckdb/duckdb-mvp.wasm", import.meta.url).toString(),
+    mainWorker: new URL("../vendor/duckdb/duckdb-browser-mvp.worker.js", import.meta.url).toString(),
+  },
+  eh: {
+    mainModule: new URL("../vendor/duckdb/duckdb-eh.wasm", import.meta.url).toString(),
+    mainWorker: new URL("../vendor/duckdb/duckdb-browser-eh.worker.js", import.meta.url).toString(),
+  },
+};
 
 function quoteIdent(value) {
   return `"${String(value).replaceAll('"', '""')}"`;
@@ -50,17 +60,11 @@ export class TelemetryDatabase {
       return;
     }
 
-    const bundles = duckdb.getJsDelivrBundles();
-    const bundle = await duckdb.selectBundle(bundles);
-    const workerUrl = URL.createObjectURL(
-      new Blob([`importScripts("${bundle.mainWorker}");`], { type: "text/javascript" }),
-    );
-
-    const worker = new Worker(workerUrl);
+    const bundle = await duckdb.selectBundle(LOCAL_BUNDLES);
+    const worker = new Worker(bundle.mainWorker);
     const logger = new duckdb.VoidLogger();
     const db = new duckdb.AsyncDuckDB(logger, worker);
     await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
-    URL.revokeObjectURL(workerUrl);
 
     this.db = db;
     this.connection = await db.connect();

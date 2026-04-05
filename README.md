@@ -36,5 +36,5 @@ http://localhost:8000
 
 - This app has no backend.
 - DuckDB files stay in the browser; they are not uploaded anywhere.
-- The UI uses CDN-hosted browser modules for stable `@duckdb/duckdb-wasm` and `uPlot`, so internet access is currently required when loading the page.
+- Runtime browser dependencies are vendored in this repository, so the app does not depend on external CDNs.
 - Licensing details are listed in [`LICENSE`](./LICENSE) and [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md).

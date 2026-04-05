@@ -1,12 +1,12 @@
-import { TelemetryDatabase } from "./db.js?v=20260403z";
+import { TelemetryDatabase } from "./db.js?v=20260405z";
 import {
   buildChartModel,
   buildLapContext,
   buildLapSummaries,
   buildTrackMapModel,
   formatCursorDistance,
-} from "./normalize.js?v=20260403z";
-import { TelemetryChartCard } from "./charts.js?v=20260403z";
+} from "./normalize.js?v=20260405z";
+import { TelemetryChartCard } from "./charts.js?v=20260405z";
 const DEFAULT_CHANNELS = [
   "Ground Speed",
   "Throttle Pos",

@@ -11,7 +11,31 @@ code. It also uses the following third-party software.
 - Version used: `1.31.0`
 - License: MIT
 - Upstream: <https://github.com/duckdb/duckdb-wasm>
-- Delivery in this project: loaded in the browser from jsDelivr
+- Delivery in this project: vendored in this repository and loaded locally in the browser
+
+### Apache Arrow
+
+- Project: `apache-arrow`
+- Version used: `17.0.0`
+- License: Apache-2.0
+- Upstream: <https://github.com/apache/arrow>
+- Delivery in this project: vendored in this repository and loaded locally in the browser
+
+### flatbuffers
+
+- Project: `flatbuffers`
+- Version used: `24.3.25`
+- License: Apache-2.0
+- Upstream: <https://github.com/google/flatbuffers>
+- Delivery in this project: vendored in this repository and loaded locally in the browser
+
+### tslib
+
+- Project: `tslib`
+- Version used: `2.6.3`
+- License: 0BSD
+- Upstream: <https://github.com/microsoft/tslib>
+- Delivery in this project: vendored in this repository and loaded locally in the browser
 
 ### uPlot
 
@@ -19,7 +43,7 @@ code. It also uses the following third-party software.
 - Version used: `1.6.32`
 - License: MIT
 - Upstream: <https://github.com/leeoniya/uPlot>
-- Delivery in this project: loaded in the browser from jsDelivr
+- Delivery in this project: vendored in this repository and loaded locally in the browser
 
 ## Development and testing dependencies
 
